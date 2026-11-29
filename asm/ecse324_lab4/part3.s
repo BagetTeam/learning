@@ -61,45 +61,47 @@ draw_none_loop:
     bx LR
 
 
-//pre-- A1: length
-//pre-- A2: dir -> 0 = hor, 1 = vert
-//pre --A3: orientation -> 0 = neg dir, 1 = pos
-//post-- A1: dir + Length
-draw_line_encoding:
-    orr A1, A2, A1, lsl #1   // A1 = A2 | (A1 << 1)
-    orr A1, A3, A1, lsl #1
-    bx LR
-
-
-//pre-- A1: x - start
-//pre-- A2: y - start
-//pre-- A3: line encoding -- 0b00100101 -> dir = 0 = hor (idx 1), orient = 1 = neg (idx 0), length = 1001
-//pre-- A4: c - colour
+// pre-- A1: x1
+// pre-- A2: y1
+// pre-- A3: x2
+// pre-- A4: y2
+// pre-- [sp]: c - colour (5th arg, pushed by caller; caller pops it after)
 VGA_draw_line_ASM:
-    push {LR, V1-V6}
-    and V1, A3, #0b01   // orient (pos, neg)
-    cmp V1, #0
-    moveq V1, #-1
-    and V2, A3, #0b10   // dir (hor, vert)
-    lsr V3, A3, #2  // length
-    mov V4, A1 // x
-    mov V5, A2 // y
-    mov V6, A4 // c
+    push {V1-V7, LR} // 32 bytes (8 reg)
+    ldr  V5, [sp, #32] // c
+    mov  V1, A1 // x
+    mov  V2, A2 // y
+    mov  V3, A3 // x2
+    mov  V4, A4 // y2
+
+    // x step = +1, -1 or 0
+    subs V6, V3, V1
+    movgt V6, #1
+    movlt V6, #-1
+    // y step
+    subs V7, V4, V2
+    movgt V7, #1
+    movlt V7, #-1
+
 draw_line_loop:
-    mov A1, V4
-    mov A2, V5
-    mov A3, V6
-    bl VGA_draw_point_ASM
-    cmp V2, #0
-    addeq V4, V4, V1
-    addne V5, V5, V1
+    mov  A1, V1
+    mov  A2, V2
+    mov  A3, V5
+    bl   VGA_draw_point_ASM
 
-    sub V3, V3, #1
-    cmp V3, #0
-    bgt draw_line_loop
+    cmp  V1, V3 // reached (x2, y2)? -> done
+    cmpeq V2, V4
+    beq  draw_line_done
 
-    pop {LR, V1-V6}
-    bx LR
+    cmp  V1, V3 
+    addne V1, V1, V6
+    cmp  V2, V4
+    addne V2, V2, V7
+    b    draw_line_loop
+
+draw_line_done:
+    pop  {V1-V7, LR}
+    bx   LR
 
 
 
@@ -168,49 +170,42 @@ RValid_not_set:
 
 
 // pre-- A1: c - colour
-// 320 x 240 -> 16x12 -> each cell is 20x20
+// 320 x 240 -> 16x12 -> each cell is 20x20 (line on its left/top pixel, 19x19 interior)
 GoL_draw_grid_ASM:
-    push {LR, V1-V5}
-    mov V1, #0 // x
-    mov V2, #0 // y
-    mov V3, A1 // c
-    ldr A1, =320
-    mov A2, #0
-    mov A3, #1
-    bl draw_line_encoding
-    mov V4, A1 // horizontal line
-    ldr A1, =240
-    mov A2, #1
-    mov A3, #1
-    bl draw_line_encoding
-    mov V5, A1 // vertical line
+    push {V1-V2, LR}
+    mov  V1, #0 // x / y (where we draw line)
+    mov  V2, A1 // c
 
-add_lines_to_grid:
-    cmp V2, #240
-    bgt draw_vert_line
-    // horizontal black line
+draw_grid_loop:
+    cmp V1, #240 
+    bge draw_grid_vert
+    // horizontal line
+    push {V2} // 5th arg
     mov A1, #0
-    mov A2, V2
-    mov A3, V4
-    mov A4, V3
+    mov A2, V1
+    ldr A3, =319
+    mov A4, V1
     bl VGA_draw_line_ASM
-draw_vert_line:
-    // vertical black line
+    add sp, sp, #4 // pop for 5th arg
+draw_grid_vert:
+    // vertical line
+    push {V2}
     mov A1, V1
     mov A2, #0
-    mov A3, V5
-    mov A4, V3
+    mov A3, V1
+    mov A4, #239
     bl VGA_draw_line_ASM
+    add sp, sp, #4
 
     add V1, V1, #20
-    add V2, V2, #20
     cmp V1, #320
-    blt add_lines_to_grid
+    blt draw_grid_loop
 
-    pop {LR, V1-V5}
+    pop {V1-V2, LR}
     bx LR
 
 
+VGA_draw_rect_ASM:
 
 
 
