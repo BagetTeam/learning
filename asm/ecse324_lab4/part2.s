@@ -1,4 +1,7 @@
 .equ PS2_DATA_REG, 0xff200100
+.equ PIXEL_BUFFER_ADDR, 0xc8000000
+.equ CHAR_BUFFER_ADDR, 0xC9000000
+
 .global _start
 _start:
         bl      input_loop
@@ -6,6 +9,98 @@ end:
         b       end
 
 @ TODO: copy VGA driver here.
+
+// pre-- A1: x - coord
+// pre-- A2: y - coord
+// pre-- A3: c - colour
+VGA_draw_point_ASM:
+    cmp A1, #0
+    blt done_draw_point
+    ldr A4, =319
+    cmp A1, A4
+    bgt done_draw_point
+    cmp A2, #0
+    blt done_draw_point
+    cmp A2, #239
+    bgt done_draw_point
+
+    ldr A4, =PIXEL_BUFFER_ADDR
+    lsl A1, A1, #1
+    lsl A2, A2, #10
+    add A4, A4, A1
+    add A4, A4, A2
+
+    strh A3, [A4]
+done_draw_point:
+    bx LR
+
+
+VGA_clear_pixelbuff_ASM:
+    push {LR, V1-V4}
+    ldr V1, =319
+    mov V2, #239
+    mov V3, #0 // x
+    mov V4, #0 // y
+draw_none_loop:
+    mov A1, V3
+    mov A2, V4
+    mov A3, #0x0
+    bl VGA_draw_point_ASM
+
+    add V3, V3, #1
+    cmp V3, V1
+    movgt V3, #0
+    addgt V4, V4, #1
+    cmp V4, V2
+    ble draw_none_loop
+
+    pop {LR, V1-V4}
+    bx LR
+
+
+// pre-- A1: x - coord
+// pre-- A2: y - coord
+// pre-- A3: c - char
+VGA_write_char_ASM:
+    cmp A1, #0
+    blt done_draw_char
+    cmp A1, #79
+    bgt done_draw_char
+    cmp A2, #0
+    blt done_draw_char
+    cmp A2, #59
+    bgt done_draw_char
+
+    ldr A4, =CHAR_BUFFER_ADDR
+    lsl A2, A2, #7
+    add A4, A4, A1
+    add A4, A4, A2
+
+    strb A3, [A4]
+done_draw_char:
+    bx LR
+
+
+VGA_clear_charbuff_ASM:
+    push {LR, V1-V2}
+    mov V1, #0 // x
+    mov V2, #0 // y
+char_none_loop:
+    mov A1, V1
+    mov A2, V2
+    mov A3, #0x0
+    bl VGA_write_char_ASM
+
+    add V1, V1, #1
+    cmp V1, #79
+    movgt V1, #0
+    addgt V2, V2, #1
+    cmp V2, #59
+    ble char_none_loop
+
+    pop {LR, V1-V2}
+    bx LR
+
 
 @ TODO: insert PS/2 driver here.
 
@@ -18,7 +113,7 @@ read_PS2_data_ASM:
     ands A3, A3, #1
     moveq A1, #0
     beq RValid_not_set
-    str A2, [A1]
+    strb A2, [A1]
     mov A1, #1
 RValid_not_set:
     bx LR
