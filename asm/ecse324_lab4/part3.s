@@ -8,6 +8,47 @@ _start:
         bl      VGA_clear_pixelbuff_ASM   @ start from a black screen
         ldr     A1, =0x07E0               @ c = green (RGB565)
         bl      GoL_draw_grid_ASM
+
+        @ --- test VGA_draw_rect_ASM (5th arg = colour on stack) ---
+        @ 1) normal rect: cells (2,3) -> (5,6), red
+        ldr     V1, =0xF800
+        push    {V1}
+        mov     A1, #2
+        mov     A2, #3
+        mov     A3, #5
+        mov     A4, #6
+        bl      VGA_draw_rect_ASM
+        add     sp, sp, #4
+
+        @ 2) single cell (0,0), blue
+        ldr     V1, =0x001F
+        push    {V1}
+        mov     A1, #0
+        mov     A2, #0
+        mov     A3, #0
+        mov     A4, #0
+        bl      VGA_draw_rect_ASM
+        add     sp, sp, #4
+
+        @ 3) swapped corners (12,10) -> (9,8), white -- tests the min/max swap
+        ldr     V1, =0xFFFF
+        push    {V1}
+        mov     A1, #12
+        mov     A2, #10
+        mov     A3, #9
+        mov     A4, #8
+        bl      VGA_draw_rect_ASM
+        add     sp, sp, #4
+
+        @ 4) bottom-right corner cell (15,11), yellow -- tests the edge
+        ldr     V1, =0xFFE0
+        push    {V1}
+        mov     A1, #15
+        mov     A2, #11
+        mov     A3, #15
+        mov     A4, #11
+        bl      VGA_draw_rect_ASM
+        add     sp, sp, #4
 end:
         b       end
 
@@ -19,13 +60,12 @@ end:
 VGA_draw_point_ASM:
     cmp A1, #0
     blt done_draw_point
-    ldr A4, =319
-    cmp A1, A4
-    bgt done_draw_point
+    cmp A1, #320
+    bge done_draw_point
     cmp A2, #0
     blt done_draw_point
-    cmp A2, #239
-    bgt done_draw_point
+    cmp A2, #240
+    bge done_draw_point
 
     ldr A4, =PIXEL_BUFFER_ADDR
     lsl A1, A1, #1
@@ -205,15 +245,64 @@ draw_grid_vert:
     bx LR
 
 
+// pre-- A1: x1
+// pre-- A2: y1
+// pre-- A3: x2
+// pre-- A4: y2
+// pre-- [sp]: c - colour (5th arg, pushed by caller; caller pops it after)
 VGA_draw_rect_ASM:
+    push {LR, V1-V5} // 6 reg (24 bytes)
 
+    cmp A1, #0
+    blt draw_rect_done
+    cmp A1, #15
+    bgt draw_rect_done
+    cmp A2, #0
+    blt draw_rect_done
+    cmp A2, #11
+    bgt draw_rect_done
+    cmp A3, #0
+    blt draw_rect_done
+    cmp A3, #15
+    bgt draw_rect_done
+    cmp A4, #0
+    blt draw_rect_done
+    cmp A4, #11
+    bgt draw_rect_done
 
+    mov V5, #20
+    cmp A1, A3
+    mulle V1, A1, V5
+    mulle V3, A3, V5
+    mulgt V1, A3, V5
+    mulgt V3, A1, V5
+    cmp A2, A4
+    mulle V2, A2, V5 
+    mulle V4, A4, V5 
+    mulgt V2, A4, V5
+    mulgt V4, A2, V5 
 
+    add V3, V3, #19
+    add V4, V4, #19
 
+    ldr V5, [sp, #24]
 
+draw_rect_line_loop:
+    push {V5}
+    mov A1, V1
+    mov A2, V2
+    mov A3, V1
+    mov A4, V4
+    bl VGA_draw_line_ASM
+    add sp, sp, #4
 
+    cmp V1, V3 
+    addne V1, V1, #1
+    bne draw_rect_line_loop
 
-
+draw_rect_done:
+    pop {LR, V1-V5}
+    bx LR
 
 
 
