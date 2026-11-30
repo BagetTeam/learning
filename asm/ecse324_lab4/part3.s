@@ -9,46 +9,42 @@ _start:
         ldr     A1, =0x07E0               @ c = green (RGB565)
         bl      GoL_draw_grid_ASM
 
-        @ --- test VGA_draw_rect_ASM (5th arg = colour on stack) ---
-        @ 1) normal rect: cells (2,3) -> (5,6), red
-        ldr     V1, =0xF800
-        push    {V1}
-        mov     A1, #2
-        mov     A2, #3
-        mov     A3, #5
-        mov     A4, #6
-        bl      VGA_draw_rect_ASM
-        add     sp, sp, #4
-
-        @ 2) single cell (0,0), blue
-        ldr     V1, =0x001F
-        push    {V1}
+        @ --- test GoL_fill_gridxy_ASM (A1 = x, A2 = y, A3 = colour) ---
+        @ 1) top-left cell (0,0), blue
         mov     A1, #0
         mov     A2, #0
-        mov     A3, #0
-        mov     A4, #0
-        bl      VGA_draw_rect_ASM
-        add     sp, sp, #4
+        ldr     A3, =0x001F
+        bl      GoL_fill_gridxy_ASM
 
-        @ 3) swapped corners (12,10) -> (9,8), white -- tests the min/max swap
-        ldr     V1, =0xFFFF
-        push    {V1}
-        mov     A1, #12
-        mov     A2, #10
-        mov     A3, #9
-        mov     A4, #8
-        bl      VGA_draw_rect_ASM
-        add     sp, sp, #4
+        @ 2) middle cell (7,5), red
+        mov     A1, #7
+        mov     A2, #5
+        ldr     A3, =0xF800
+        bl      GoL_fill_gridxy_ASM
 
-        @ 4) bottom-right corner cell (15,11), yellow -- tests the edge
-        ldr     V1, =0xFFE0
-        push    {V1}
+        @ 3) neighbour (8,5), white -- checks adjacent cells line up
+        mov     A1, #8
+        mov     A2, #5
+        ldr     A3, =0xFFFF
+        bl      GoL_fill_gridxy_ASM
+
+        @ 4) bottom-right cell (15,11), yellow -- edge of the grid
         mov     A1, #15
         mov     A2, #11
-        mov     A3, #15
-        mov     A4, #11
-        bl      VGA_draw_rect_ASM
-        add     sp, sp, #4
+        ldr     A3, =0xFFE0
+        bl      GoL_fill_gridxy_ASM
+
+        @ 5) out of bounds (16,12), magenta -- should draw NOTHING
+        mov     A1, #16
+        mov     A2, #12
+        ldr     A3, =0xF81F
+        bl      GoL_fill_gridxy_ASM
+
+        @ 6) out of bounds (-1,3), magenta -- should draw NOTHING
+        mov     A1, #-1
+        mov     A2, #3
+        ldr     A3, =0xF81F
+        bl      GoL_fill_gridxy_ASM
 end:
         b       end
 
@@ -253,40 +249,18 @@ draw_grid_vert:
 VGA_draw_rect_ASM:
     push {LR, V1-V5} // 6 reg (24 bytes)
 
-    cmp A1, #0
-    blt draw_rect_done
-    cmp A1, #15
-    bgt draw_rect_done
-    cmp A2, #0
-    blt draw_rect_done
-    cmp A2, #11
-    bgt draw_rect_done
-    cmp A3, #0
-    blt draw_rect_done
-    cmp A3, #15
-    bgt draw_rect_done
-    cmp A4, #0
-    blt draw_rect_done
-    cmp A4, #11
-    bgt draw_rect_done
-
-    mov V5, #20
     cmp A1, A3
-    mulle V1, A1, V5
-    mulle V3, A3, V5
-    mulgt V1, A3, V5
-    mulgt V3, A1, V5
+    movle V1, A1
+    movle V3, A3
+    movgt V1, A3
+    movgt V3, A1
     cmp A2, A4
-    mulle V2, A2, V5 
-    mulle V4, A4, V5 
-    mulgt V2, A4, V5
-    mulgt V4, A2, V5 
-
-    add V3, V3, #19
-    add V4, V4, #19
+    movle V2, A2 
+    movle V4, A4 
+    movgt V2, A4
+    movgt V4, A2 
 
     ldr V5, [sp, #24]
-
 draw_rect_line_loop:
     push {V5}
     mov A1, V1
@@ -302,6 +276,33 @@ draw_rect_line_loop:
 
 draw_rect_done:
     pop {LR, V1-V5}
+    bx LR
+
+
+// pre-- A1: x
+// pre-- A2: y
+// pre-- A3: c - colour 
+GoL_fill_gridxy_ASM:
+    push {LR}
+    cmp A1, #0
+    blt fill_gridxy_done
+    cmp A1, #15
+    bgt fill_gridxy_done
+    cmp A2, #0
+    blt fill_gridxy_done
+    cmp A2, #11
+    bgt fill_gridxy_done
+
+    mov A4, #20
+    mul A1, A1, A4
+    mul A2, A2, A4 
+    push {A3}
+    add A3, A1, #19
+    add A4, A2, #19
+    bl VGA_draw_rect_ASM
+    add sp, sp, #4
+fill_gridxy_done:
+    pop {LR}
     bx LR
 
 
