@@ -32,6 +32,8 @@ _start:
     @ bl      input_loop
     bl      VGA_clear_pixelbuff_ASM
     ldr     A1, =ACTIVE_CELL_COLOUR
+    bl      GoL_draw_grid_ASM
+    ldr     A1, =ACTIVE_CELL_COLOUR
     bl      GoL_draw_board_ASM
 
     mov V1, #0 // cursor x
@@ -407,9 +409,11 @@ GoL_fill_gridxy_ASM:
     mov A4, #20
     mul A1, A1, A4
     mul A2, A2, A4 
+    add A1, A1, #1
+    add A2, A2, #1
     push {A3}
-    add A3, A1, #19
-    add A4, A2, #19
+    add A3, A1, #18
+    add A4, A2, #18
     bl VGA_draw_rect_ASM
     add sp, sp, #4
 fill_gridxy_done:
