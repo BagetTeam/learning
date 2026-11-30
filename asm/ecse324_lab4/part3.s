@@ -3,19 +3,25 @@
 .equ CHAR_BUFFER_ADDR, 0xC9000000
 
 GoLBoard:
-// x 0 1 2 3 4 5 6 7 8 9 a b c d e f y
-.word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // 0
-.word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // 1
-.word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 2
-.word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 3
-.word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 4
-.word 0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0 // 5
-.word 0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0 // 6
-.word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 7
-.word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 8
-.word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 9
-.word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // a
-.word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // b
+    // x 0 1 2 3 4 5 6 7 8 9 a b c d e f y
+    .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // 0
+    .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // 1
+    .word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 2
+    .word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 3
+    .word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 4
+    .word 0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0 // 5
+    .word 0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0 // 6
+    .word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 7
+    .word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 8
+    .word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 9
+    .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // a
+    .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // b
+
+GoLNext:
+    .space 16*12*4
+
+Directions:
+    .word -0x44, -0x40, -0x3c, -0x04, 0x04, 0x3c, 0x40, 0x44
 
 // w - 1D
 // a - 1C
@@ -54,6 +60,8 @@ game_logic_loop:
     beq move_right
     cmp A1, #0x29 // space bar
     beq activate_cell
+    cmp A1, #0x31 // n
+    beq next_round
     b game_logic_loop
 
 move_up:
@@ -104,6 +112,14 @@ activate_cell:
 
     b game_logic_loop
 
+
+next_round:
+    bl new_round_logic
+    mov A1, V1 // cell under the cursor may have changed -> redraw cursor
+    mov A2, V2
+    bl draw_cursor
+    b game_logic_loop
+
 end:
         b       end
 
@@ -132,6 +148,85 @@ draw_cursor:
     ldrne A3, =CURSOR_COLOUR_ON_INACTIVE
     bl GoL_fill_gridxy_ASM 
     pop {LR}
+    bx LR
+
+
+new_round_logic:
+    push {V1-V5, LR}
+    mov V1, #0 // x
+    mov V2, #0 // y
+    ldr V3, =GoLBoard
+    ldr V4, =Directions
+    ldr V5, =GoLNext
+
+loop_through_board:
+    lsl A3, V2, #6
+    add A3, A3, V1, lsl #2
+    add A3, V3, A3
+
+    // count neighbors
+    mov A1, #0 // count
+    mov A2, #0 // neighbors #
+loop_through_neighbors:
+    ldr A4, [V4, A2, lsl #2]
+    ldr A4, [A3, A4]
+    cmp A4, #1
+    addeq A1, A1, #1
+
+    add A2, A2, #1
+    cmp A2, #8
+    blt loop_through_neighbors
+    // new state
+    lsl A2, V2, #6 // offset of (x, y), used by both branches below
+    add A2, A2, V1, lsl #2
+    ldr A4, [A3] // current state
+    cmp A4, #1
+    beq check_active
+
+    // INACTIVE STATE CONTROL (N = 3 -> active)
+    cmp A1, #3
+    moveq A4, #1
+    str A4, [V5, A2] 
+    b done_check_neighbors
+check_active:
+    // ACTIVE STATE CONTROL (N = 2-3 -> active, else inactive)
+    mov A4, #0
+    cmp A1, #2
+    moveq A4, #1
+    cmp A1, #3
+    moveq A4, #1
+    str A4, [V5, A2] 
+
+done_check_neighbors:
+    add V1, V1, #1
+    cmp V1, #16
+    moveq V1, #0
+    addeq V2, V2, #1
+    cmp V2, #12
+    blt loop_through_board
+
+    // copy GoLNext -> GoLBoard, repainting only the cells that changed
+    mov V1, #0 // byte offset into the boards (0 .. 764)
+copy_next_loop:
+    ldr A3, [V5, V1] // new state
+    ldr A4, [V3, V1] // old state
+    cmp A3, A4
+    beq copy_next_skip
+    str A3, [V3, V1]
+
+    cmp A3, #1
+    ldreq A3, =ACTIVE_CELL_COLOUR
+    movne A3, #0x0
+    lsr A1, V1, #2
+    and A1, A1, #15 // x = (offset / 4) % 16
+    lsr A2, V1, #6 // y = offset / 64
+    bl GoL_fill_gridxy_ASM
+copy_next_skip:
+    add V1, V1, #4
+    cmp V1, #768 // 16 * 12 * 4
+    blt copy_next_loop
+
+    pop {V1-V5, LR}
     bx LR
 
 
