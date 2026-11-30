@@ -17,14 +17,122 @@ GoLBoard:
 .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // a
 .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // b
 
+// w - 1D
+// a - 1C
+// s - 1B
+// d - 23
+
+ACTIVE_CELL_COLOUR = 0x07E0 // green
+CURSOR_COLOUR_ON_ACTIVE = 0x07FF // cyan  = green cell + blue cursor
+CURSOR_COLOUR_ON_INACTIVE = 0x001F // blue  = black cell + blue cursor
+
+
 .global _start
 _start:
-        @ bl      input_loop
-        bl      VGA_clear_pixelbuff_ASM   @ start from a black screen
-        ldr     A1, =0x07E0               @ c = green (RGB565)
-        bl      GoL_draw_board_ASM
+    @ bl      input_loop
+    bl      VGA_clear_pixelbuff_ASM
+    ldr     A1, =ACTIVE_CELL_COLOUR
+    bl      GoL_draw_board_ASM
+
+    mov V1, #0 // cursor x
+    mov V2, #0 // cursor y
+    ldr V3, =GoLBoard
+    mov A1, V1
+    mov A2, V2
+    bl draw_cursor
+game_logic_loop:
+    bl poll_for_keypress
+    cmp A1, #0x1D // w
+    beq move_up
+    cmp A1, #0x1C // a
+    beq move_left
+    cmp A1, #0x1B // s
+    beq move_down
+    cmp A1, #0x23 // d
+    beq move_right
+    cmp A1, #0x29 // space bar
+    beq activate_cell
+    b game_logic_loop
+
+move_up:
+    mov A1, V1
+    mov A2, V2
+    bl remove_cursor
+    subs V2, V2, #1
+    movmi V2, #11
+    b done_moving_cursor
+move_left:
+    mov A1, V1
+    mov A2, V2
+    bl remove_cursor
+    subs V1, V1, #1
+    movmi V1, #15
+    b done_moving_cursor
+move_down:
+    mov A1, V1
+    mov A2, V2
+    bl remove_cursor
+    add V2, V2, #1
+    cmp V2, #12
+    moveq V2, #0
+    b done_moving_cursor
+move_right:
+    mov A1, V1
+    mov A2, V2
+    bl remove_cursor
+    add V1, V1, #1
+    cmp V1, #16
+    moveq V1, #0
+done_moving_cursor:
+    mov A1, V1
+    mov A2, V2
+    bl draw_cursor
+    b game_logic_loop
+
+activate_cell:
+    lsl A3, V2, #6
+    add A3, A3, V1, lsl #2
+    ldr A4, [V3, A3]
+    eor A4, A4, #1
+    str A4, [V3, A3]
+
+    mov A1, V1
+    mov A2, V2
+    bl draw_cursor
+
+    b game_logic_loop
+
 end:
         b       end
+
+
+// A1: x, A2: y
+remove_cursor:
+    push {LR}
+    lsl A3, A2, #6
+    add A3, A3, A1, lsl #2
+    ldr A3, [V3, A3]
+    cmp A3, #1 // is cell active
+    ldreq A3, =ACTIVE_CELL_COLOUR
+    movne A3, #0x0 
+    bl GoL_fill_gridxy_ASM 
+    pop {LR}
+    bx LR
+
+// A1: x, A2: y
+draw_cursor:
+    push {LR}
+    lsl A3, A2, #6
+    add A3, A3, A1, lsl #2
+    ldr A3, [V3, A3]
+    cmp A3, #1 // is cell active
+    ldreq A3, =CURSOR_COLOUR_ON_ACTIVE
+    ldrne A3, =CURSOR_COLOUR_ON_INACTIVE
+    bl GoL_fill_gridxy_ASM 
+    pop {LR}
+    bx LR
+
+
 
 @ TODO: copy VGA driver here.
 
@@ -180,7 +288,32 @@ RValid_not_set:
     bx LR
 
 
+// post-- A1: character pressed
+poll_for_keypress:
+    push {V1, LR}
+    sub sp, sp, #4 // reserve 4 bytes (keeps sp word-aligned)
+    mov V1, #0
+poll_loop:
+    mov A1, sp 
+    bl read_PS2_data_ASM
+    cmp A1, #0
+    beq poll_loop
 
+    ldrb A1, [sp]
+    // check for breaks (and ignore them)
+    cmp A1, #0xF0
+    moveq V1, #1
+    beq poll_loop
+    cmp V1, #1
+    moveq V1, #0
+    beq poll_loop
+
+    cmp A1, #0xE0 // ignore extended key prefix
+    beq poll_loop
+
+    add sp, sp, #4
+    pop {V1, LR}
+    bx LR
 
 
 // pre-- A1: c - colour
