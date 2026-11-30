@@ -2,49 +2,27 @@
 .equ PIXEL_BUFFER_ADDR, 0xc8000000
 .equ CHAR_BUFFER_ADDR, 0xC9000000
 
+GoLBoard:
+// x 0 1 2 3 4 5 6 7 8 9 a b c d e f y
+.word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // 0
+.word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // 1
+.word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 2
+.word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 3
+.word 0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0 // 4
+.word 0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0 // 5
+.word 0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,0 // 6
+.word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 7
+.word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 8
+.word 0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0 // 9
+.word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // a
+.word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // b
+
 .global _start
 _start:
         @ bl      input_loop
         bl      VGA_clear_pixelbuff_ASM   @ start from a black screen
         ldr     A1, =0x07E0               @ c = green (RGB565)
-        bl      GoL_draw_grid_ASM
-
-        @ --- test GoL_fill_gridxy_ASM (A1 = x, A2 = y, A3 = colour) ---
-        @ 1) top-left cell (0,0), blue
-        mov     A1, #0
-        mov     A2, #0
-        ldr     A3, =0x001F
-        bl      GoL_fill_gridxy_ASM
-
-        @ 2) middle cell (7,5), red
-        mov     A1, #7
-        mov     A2, #5
-        ldr     A3, =0xF800
-        bl      GoL_fill_gridxy_ASM
-
-        @ 3) neighbour (8,5), white -- checks adjacent cells line up
-        mov     A1, #8
-        mov     A2, #5
-        ldr     A3, =0xFFFF
-        bl      GoL_fill_gridxy_ASM
-
-        @ 4) bottom-right cell (15,11), yellow -- edge of the grid
-        mov     A1, #15
-        mov     A2, #11
-        ldr     A3, =0xFFE0
-        bl      GoL_fill_gridxy_ASM
-
-        @ 5) out of bounds (16,12), magenta -- should draw NOTHING
-        mov     A1, #16
-        mov     A2, #12
-        ldr     A3, =0xF81F
-        bl      GoL_fill_gridxy_ASM
-
-        @ 6) out of bounds (-1,3), magenta -- should draw NOTHING
-        mov     A1, #-1
-        mov     A2, #3
-        ldr     A3, =0xF81F
-        bl      GoL_fill_gridxy_ASM
+        bl      GoL_draw_board_ASM
 end:
         b       end
 
@@ -304,6 +282,41 @@ GoL_fill_gridxy_ASM:
 fill_gridxy_done:
     pop {LR}
     bx LR
+
+
+
+//pre-- A1: c - colour
+GoL_draw_board_ASM:
+    push {LR, V1-V4}
+    ldr V1, =GoLBoard
+    mov V2, #0 // x
+    mov V3, #0 // y
+    mov V4, A1 // c
+
+draw_board_loop:
+    lsl A3, V3, #6
+    add A3, A3, V2, lsl #2
+    ldr A3, [V1, A3]
+    cmp A3, #1
+    beq draw_point_on_board
+done_draw_board:
+    add V2, V2, #1
+    cmp V2, #16
+    moveq V2, #0
+    addeq V3, V3, #1
+    cmp V3, #12
+    blt draw_board_loop
+
+    pop {LR, V1-V4}
+    bx LR
+
+draw_point_on_board:
+    mov A1, V2
+    mov A2, V3
+    mov A3, V4
+    bl GoL_fill_gridxy_ASM
+    b done_draw_board
+
 
 
 
