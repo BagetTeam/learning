@@ -47,6 +47,7 @@ let rec typ_infer (ctx : Context.t) (e : exp) : typ =
     | _ -> raise TypeInferenceError
   )
 
+  (* rec f : t = e'     e' = f ..  *)
   | Rec (f, Some t, e') -> (
     let t' = typ_infer (Context.extend ctx (f, t)) e' in
       if t' = t then t
@@ -112,7 +113,7 @@ let rec unify : typ -> typ -> unit =
     | Pair (ta1, ta2), Pair (tb1, tb2) -> (unify ta1 tb1; unify ta2 tb2)
     | Arrow (ta1, ta2), Arrow (tb1, tb2) -> (unify ta1 tb1; unify ta2 tb2)
     | TVar xa, TVar xb when is_same_tvar xa xb -> ()
-    | TVar xa, _ -> if occurs_check xa tb then raise UnificationFailure else xa:=Some tb
+    | TVar xa, _ -> if occurs_check xa tb then raise OccursCheckFailure else xa:=Some tb
     | _, TVar xb -> unify tb ta
     | _, _ -> raise UnificationFailure
 
@@ -135,25 +136,70 @@ let adv_typ_infer_test_helper_tests : ((Context.t * exp) * typ option) list = [
 
 let rec adv_typ_infer (ctx : Context.t) (e : exp) : typ =
   match e with
-  | ConstI n -> raise NotImplemented
-  | PrimBop (e1, bop, e2) -> raise NotImplemented
-  | PrimUop (uop, e') -> raise NotImplemented
+  | ConstI n -> Int
+  | PrimBop (e1, bop, e2) -> (
+    let ((t1, t2), t3) = bop_type bop in
+    unify (adv_typ_infer ctx e1) t1; 
+    unify (adv_typ_infer ctx e2) t2;
+    t3
+  )
+  | PrimUop (uop, e') -> (
+    let (t1, t2) = uop_type uop in
+    unify (adv_typ_infer ctx e') t1; 
+    t2 
+  )
 
-  | ConstB b -> raise NotImplemented
-  | If (e', e1, e2) -> raise NotImplemented
+  | ConstB b -> Bool
+  | If (e', e1, e2) -> (
+      unify (adv_typ_infer ctx e') Bool;
+      let t = adv_typ_infer ctx e1 in
+      unify (adv_typ_infer ctx e2) t; 
+      t
+  )
 
-  | Comma (e1, e2) -> raise NotImplemented
-  | LetComma (x, y, e1, e2) -> raise NotImplemented
+  | Comma (e1, e2) -> (
+    Pair (adv_typ_infer ctx e1, adv_typ_infer ctx e2)
+  )
+  | LetComma (x, y, e1, e2) -> (
+    let t1 = TVar (new_tvar ()) in
+    let t2 = TVar (new_tvar ()) in
+    unify (adv_typ_infer ctx e1) (Pair (t1, t2));
+    adv_typ_infer (Context.extend (Context.extend ctx (x, t1)) (y, t2)) e2
+  )
 
-  | Fn (x, Some t, e') -> raise NotImplemented
-  | Fn (x, None, e') -> raise IgnoredInPart3
-  | Apply (e1, e2) -> raise NotImplemented
+  | Fn (x, Some t, e') -> (
+    Arrow (t, adv_typ_infer (Context.extend ctx (x, t)) e')
+  )
+  | Fn (x, None, e') -> (
+    let tvar = TVar (new_tvar ()) in
+    Arrow (tvar, adv_typ_infer (Context.extend ctx (x, tvar)) e')
+  )
+  | Apply (e1, e2) -> (
+    let t1 = adv_typ_infer ctx e2 in
+    let t2 = TVar (new_tvar ()) in
+    unify (adv_typ_infer ctx e1) (Arrow (t1, t2));
+    t2
+  )
 
-  | Rec (f, Some t, e') -> raise NotImplemented
-  | Rec (f, None, e') -> raise IgnoredInPart3
+  | Rec (f, Some t, e') -> (
+    let t' = adv_typ_infer (Context.extend ctx (f, t)) e' in
+    unify t t'; t
+  )
+  | Rec (f, None, e') -> (
+    let tvar = TVar (new_tvar()) in
+    let t' = adv_typ_infer (Context.extend ctx (f, tvar)) e' in
+    unify t' tvar; tvar 
+  )
 
-  | Let (x, e1, e2) -> raise NotImplemented
-  | Var x -> raise NotImplemented
+  | Let (x, e1, e2) -> (
+    let t = adv_typ_infer ctx e1 in
+    adv_typ_infer (Context.extend ctx (x, t)) e2
+  )
+  | Var x -> (
+    match Context.lookup ctx x with
+    | Some t -> t
+    | None -> raise TypeInferenceError
+  )
 
 (** DO NOT Change This Definition *)
 let adv_typ_infer_test_helper ctx e =
