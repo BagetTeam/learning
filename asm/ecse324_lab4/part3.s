@@ -1,7 +1,18 @@
+// ECSE 324 Lab 4 – Part 3: Game of Life
+// Ewen Gueguen
+// Implemented and working: (everything)
+//   - VGA_draw_line_ASM, GoL_draw_grid_ASM
+//   - VGA_draw_rect_ASM, GoL_fill_gridxy_ASM
+//   - GoLBoard init + GoL_draw_board_ASM
+//   - Cursor (WASD, wraps at edges), spacebar toggles cell
+//   - 'n' advances one generation (board wraps around at the edges)
+
+
 .equ PS2_DATA_REG, 0xff200100
 .equ PIXEL_BUFFER_ADDR, 0xc8000000
 .equ CHAR_BUFFER_ADDR, 0xC9000000
 
+.data
 GoLBoard:
     // x 0 1 2 3 4 5 6 7 8 9 a b c d e f y
     .word 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0 // 0
@@ -23,6 +34,7 @@ GoLNext:
 Directions: // (dx, dy) pairs for the 8 neighbors
     .word -1,-1,  0,-1,  1,-1,  -1,0,  1,0,  -1,1,  0,1,  1,1
 
+.text
 // w - 1D
 // a - 1C
 // s - 1B
