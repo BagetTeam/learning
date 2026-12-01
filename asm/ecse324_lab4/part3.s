@@ -20,8 +20,8 @@ GoLBoard:
 GoLNext:
     .space 16*12*4
 
-Directions:
-    .word -0x44, -0x40, -0x3c, -0x04, 0x04, 0x3c, 0x40, 0x44
+Directions: // (dx, dy) pairs for the 8 neighbors
+    .word -1,-1,  0,-1,  1,-1,  -1,0,  1,0,  -1,1,  0,1,  1,1
 
 // w - 1D
 // a - 1C
@@ -160,26 +160,37 @@ new_round_logic:
     ldr V5, =GoLNext
 
 loop_through_board:
-    lsl A3, V2, #6
-    add A3, A3, V1, lsl #2
-    add A3, V3, A3
-
     // count neighbors
     mov A1, #0 // count
-    mov A2, #0 // neighbors #
+    mov A2, #0 // byte index into Directions (0, 8, ..., 56)
 loop_through_neighbors:
-    ldr A4, [V4, A2, lsl #2]
-    ldr A4, [A3, A4]
+    ldr A3, [V4, A2] // dx
+    add A3, V1, A3 // nx = x + dx
+    add A4, A2, #4
+    ldr A4, [V4, A4] // dy
+    add A4, V2, A4 // ny = y + dy
+    cmp A3, #0 // neighbor off the board 
+    movlt A3, #15
+    cmp A3, #15
+    movgt A3, #0
+    cmp A4, #0
+    movlt A4, #11
+    cmp A4, #11
+    movgt A4, #0
+    lsl A4, A4, #6
+    add A4, A4, A3, lsl #2
+    ldr A4, [V3, A4] // GoLBoard[ny][nx]
     cmp A4, #1
     addeq A1, A1, #1
 
-    add A2, A2, #1
-    cmp A2, #8
+    add A2, A2, #8
+    cmp A2, #64
     blt loop_through_neighbors
+
     // new state
     lsl A2, V2, #6 // offset of (x, y), used by both branches below
     add A2, A2, V1, lsl #2
-    ldr A4, [A3] // current state
+    ldr A4, [V3, A2] // current state
     cmp A4, #1
     beq check_active
 
