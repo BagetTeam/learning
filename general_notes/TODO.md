@@ -10,14 +10,14 @@
 
 - Virtual memory
 - paging and swapping
-- ~heap stack~
+- ~~heap stack~~
 - fragmentation
 
 # Misc
 
-- ~Thread vs process~
-- ~async~
-- ~fork and exec~
+- ~~Thread vs process~~
+- ~~async~~
+- ~~fork and exec~~
 - mutex
 - semaphore
 - file descriptor
