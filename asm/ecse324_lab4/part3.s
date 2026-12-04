@@ -192,7 +192,7 @@ loop_through_neighbors:
     cmp A4, #11
     movgt A4, #0
     lsl A4, A4, #6
-    add A4, A4, A3, lsl #2
+    add A4, A4, A3, lsl #2 
     ldr A4, [V3, A4] // GoLBoard[ny][nx]
     cmp A4, #1
     addeq A1, A1, #1
@@ -527,13 +527,13 @@ GoL_fill_gridxy_ASM:
     bgt fill_gridxy_done
 
     mov A4, #20
-    mul A1, A1, A4
-    mul A2, A2, A4 
+    mul A1, A1, A4 // x1
+    mul A2, A2, A4 // y1
     add A1, A1, #1
     add A2, A2, #1
     push {A3}
-    add A3, A1, #18
-    add A4, A2, #18
+    add A3, A1, #18 // x2
+    add A4, A2, #18 // y2
     bl VGA_draw_rect_ASM
     add sp, sp, #4
 fill_gridxy_done:
@@ -551,8 +551,8 @@ GoL_draw_board_ASM:
     mov V4, A1 // c
 
 draw_board_loop:
-    lsl A3, V3, #6
-    add A3, A3, V2, lsl #2
+    lsl A3, V3, #6 
+    add A3, A3, V2, lsl #2 // idx = y * (4 * 16) + x * 4
     ldr A3, [V1, A3]
     cmp A3, #1
     beq draw_point_on_board
