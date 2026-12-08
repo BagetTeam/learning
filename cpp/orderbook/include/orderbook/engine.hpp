@@ -3,6 +3,7 @@
 #include "ordertype.hpp"
 #include "types.hpp"
 #include "orderbook.hpp"
+#include <stdexcept>
 
 // matching engine determines when an incoming order can execute against them.
 class MatchingEngine {
@@ -32,6 +33,9 @@ public:
             case (OrderType::Modify):
                 if (!oldOrder) {
                     throw std::invalid_argument("Order does not exists, cannot modify it.");
+                }
+                if (oldOrder->getSide() != order.getSide()) {
+                    throw std::invalid_argument("Modify orders only modify price or quantity");
                 }
                 fillModifyOrderPriceQuantity(order, *oldOrder);
                 book_.removeOrder(id);
@@ -90,9 +94,9 @@ private:
     std::vector<Trade> trades_;
 
     void fillModifyOrderPriceQuantity(Order& newOrder, Order& oldOrder) {
-        if (newOrder.getPrice() == 0)
+        if (newOrder.hasPrice())
             newOrder.setPrice(oldOrder.getPrice());
-        if (newOrder.getQuantity() == 0)
+        if (newOrder.hasQuantity())
             newOrder.setQuantity(oldOrder.getQuantity());
     }
 };

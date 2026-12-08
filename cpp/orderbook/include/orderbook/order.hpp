@@ -13,36 +13,47 @@ class Order {
             : orderId_{orderId}
             , side_{side}
             , orderType_{orderType}
-            , price_{price.value_or(0)}
-            , quantity_{quantity.value_or(0)}
+            , price_{price}
+            , quantity_{quantity}
         {
-            if (orderType == OrderType::Market || orderType == OrderType::Limit) {
+            if (orderType == OrderType::Market) {
                 if (!quantity.has_value() || quantity.value() == 0) {
-                    throw std::invalid_argument("quantity must greater than 0 for market or limit orders");
+                    throw std::invalid_argument("quantity must greater than 0 for market orders");
+                }
+            }
+            else if (orderType == OrderType::Limit) {
+                if (!quantity.has_value() || quantity.value() == 0) {
+                    throw std::invalid_argument("quantity must greater than 0 for limit orders");
                 }
 
-                if (!price.has_value()) {
-                    throw std::invalid_argument("limit or market orders need to have a price with it");
+                if (!price.has_value() || price.value() == 0) {
+                    throw std::invalid_argument("price must greater than 0 for limit orders");
                 }
             }
             else if (orderType == OrderType::Modify) {
                 if (!quantity.has_value() && !price.has_value()) {
-                    throw std::invalid_argument("need price or/and quantity to be modified");
+                    throw std::invalid_argument("need price or/and quantity to be modified for modify orders");
+                }
+                if (price.has_value() && price.value() == 0) {
+                    throw std::invalid_argument("price has to be greater than 0 for modify orders");
+                }
+                if (quantity.has_value() && quantity.value() == 0) {
+                    throw std::invalid_argument("quantity has to be greater than 0 for modify orders");
                 }
             }
         }
         
+        bool hasPrice() const { return price_.has_value(); }
+        bool hasQuantity() const { return quantity_.has_value(); }
+
         // for filling up info on Modify orders - fillModifyOrderPriceQuantity()
         void setPrice(Price price) { price_ = price; }
         void setQuantity(Quantity qt) { quantity_ = qt; }
-
-        void removeQuantity(Quantity remove) {
-            quantity_ -= remove;
-        }
+        void removeQuantity(Quantity remove) { *quantity_ -= remove; }
 
         OrderID getOrderId() const { return orderId_; }
-        Quantity getQuantity() const { return quantity_; }
-        Price getPrice() const { return price_; }
+        Quantity getQuantity() const { return quantity_.value(); }
+        Price getPrice() const { return price_.value(); }
         Side getSide() const { return side_; }
         OrderType getOrderType() const { return orderType_; }
 
@@ -50,6 +61,6 @@ class Order {
         OrderID orderId_;
         Side side_;
         OrderType orderType_;
-        Price price_;
-        Quantity quantity_;
+        std::optional<Price> price_;
+        std::optional<Quantity> quantity_;
 };
