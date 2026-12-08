@@ -40,6 +40,7 @@ Directions: // (dx, dy) pairs for the 8 neighbors
 // s - 1B
 // d - 23
 
+GRID_COLOUR = 0xC618 // light grey
 ACTIVE_CELL_COLOUR = 0x07E0 // green
 CURSOR_COLOUR_ON_ACTIVE = 0x07FF // cyan  = green cell + blue cursor
 CURSOR_COLOUR_ON_INACTIVE = 0x001F // blue  = black cell + blue cursor
@@ -47,9 +48,8 @@ CURSOR_COLOUR_ON_INACTIVE = 0x001F // blue  = black cell + blue cursor
 
 .global _start
 _start:
-    @ bl      input_loop
     bl      VGA_clear_pixelbuff_ASM
-    ldr     A1, =ACTIVE_CELL_COLOUR
+    ldr     A1, =GRID_COLOUR
     bl      GoL_draw_grid_ASM
     ldr     A1, =ACTIVE_CELL_COLOUR
     bl      GoL_draw_board_ASM
@@ -139,9 +139,10 @@ end:
 // A1: x, A2: y
 remove_cursor:
     push {LR}
+    ldr A4, =GoLBoard
     lsl A3, A2, #6
     add A3, A3, A1, lsl #2
-    ldr A3, [V3, A3]
+    ldr A3, [A4, A3]
     cmp A3, #1 // is cell active
     ldreq A3, =ACTIVE_CELL_COLOUR
     movne A3, #0x0 
@@ -152,9 +153,10 @@ remove_cursor:
 // A1: x, A2: y
 draw_cursor:
     push {LR}
+    ldr A4, =GoLBoard
     lsl A3, A2, #6
     add A3, A3, A1, lsl #2
-    ldr A3, [V3, A3]
+    ldr A3, [A4, A3]
     cmp A3, #1 // is cell active
     ldreq A3, =CURSOR_COLOUR_ON_ACTIVE
     ldrne A3, =CURSOR_COLOUR_ON_INACTIVE
@@ -190,7 +192,7 @@ loop_through_neighbors:
     cmp A4, #11
     movgt A4, #0
     lsl A4, A4, #6
-    add A4, A4, A3, lsl #2
+    add A4, A4, A3, lsl #2 
     ldr A4, [V3, A4] // GoLBoard[ny][nx]
     cmp A4, #1
     addeq A1, A1, #1
@@ -254,7 +256,7 @@ copy_next_skip:
 
 
 
-@ TODO: copy VGA driver here.
+// ---------------- VGA driver ----------------
 
 // pre-- A1: x - coord
 // pre-- A2: y - coord
@@ -391,7 +393,7 @@ char_none_loop:
     bx LR
 
 
-@ TODO: insert PS/2 driver here.
+// ---------------- PS/2 driver ----------------
 
 // pre-- A1: char* data
 // post-- A1: RValid
@@ -525,13 +527,13 @@ GoL_fill_gridxy_ASM:
     bgt fill_gridxy_done
 
     mov A4, #20
-    mul A1, A1, A4
-    mul A2, A2, A4 
+    mul A1, A1, A4 // x1
+    mul A2, A2, A4 // y1
     add A1, A1, #1
     add A2, A2, #1
     push {A3}
-    add A3, A1, #18
-    add A4, A2, #18
+    add A3, A1, #18 // x2
+    add A4, A2, #18 // y2
     bl VGA_draw_rect_ASM
     add sp, sp, #4
 fill_gridxy_done:
@@ -549,8 +551,8 @@ GoL_draw_board_ASM:
     mov V4, A1 // c
 
 draw_board_loop:
-    lsl A3, V3, #6
-    add A3, A3, V2, lsl #2
+    lsl A3, V3, #6 
+    add A3, A3, V2, lsl #2 // idx = y * (4 * 16) + x * 4
     ldr A3, [V1, A3]
     cmp A3, #1
     beq draw_point_on_board
@@ -571,52 +573,3 @@ draw_point_on_board:
     mov A3, V4
     bl GoL_fill_gridxy_ASM
     b done_draw_board
-
-
-
-
-
-
-write_hex_digit:
-        push    {r4, lr}
-        cmp     r2, #9
-        addhi   r2, r2, #55
-        addls   r2, r2, #48
-        and     r2, r2, #255
-        bl      VGA_write_char_ASM
-        pop     {r4, pc}
-write_byte:
-        push {r3, r4, lr}
-        ldr r4, =0xfff0
-        and r3, r3, #0xff
-        str r3, [r4]
-        pop {r3, r4, pc}
-input_loop:
-        push    {r4, r5, lr}
-        sub     sp, sp, #12
-        bl      VGA_clear_pixelbuff_ASM
-        bl      VGA_clear_charbuff_ASM
-        mov     r4, #0
-        mov     r5, r4
-        b       .input_loop_L9
-.input_loop_L13:
-        ldrb    r2, [sp, #7]
-        mov     r1, r4
-        mov     r0, r5
-        bl      write_byte
-        add     r5, r5, #3
-        cmp     r5, #79
-        addgt   r4, r4, #1
-        movgt   r5, #0
-.input_loop_L8:
-        cmp     r4, #59
-        bgt     .input_loop_L12
-.input_loop_L9:
-        add     r0, sp, #7
-        bl      read_PS2_data_ASM
-        cmp     r0, #0
-        beq     .input_loop_L8
-        b       .input_loop_L13
-.input_loop_L12:
-        add     sp, sp, #12
-        pop     {r4, r5, pc}

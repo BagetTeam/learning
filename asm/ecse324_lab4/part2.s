@@ -127,11 +127,17 @@ write_hex_digit:
         bl      VGA_write_char_ASM
         pop     {r4, pc}
 write_byte:
-        push {r3, r4, lr}
-        ldr r4, =0xfff0
-        and r3, r3, #0xff
-        str r3, [r4]
-        pop {r3, r4, pc}
+        push    {r4, r5, r6, lr}
+        mov     r5, r0
+        mov     r6, r1
+        mov     r4, r2
+        lsr     r2, r2, #4
+        bl      write_hex_digit
+        and     r2, r4, #15
+        mov     r1, r6
+        add     r0, r5, #1
+        bl      write_hex_digit
+        pop     {r4, r5, r6, pc}
 input_loop:
         push    {r4, r5, lr}
         sub     sp, sp, #12
