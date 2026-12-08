@@ -53,7 +53,7 @@ public:
 
     void addOrder(Order& order) {
         OrderID id = order.getOrderId();
-        Price pr = order.getPrice().value();
+        Price pr = order.getPrice();
         Side side = order.getSide();
         std::list<Order>::iterator loc_it;
 

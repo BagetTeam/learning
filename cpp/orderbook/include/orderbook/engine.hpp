@@ -33,6 +33,7 @@ public:
                 if (!oldOrder) {
                     throw std::invalid_argument("Order does not exists, cannot modify it.");
                 }
+                fillModifyOrderPriceQuantity(order, *oldOrder);
                 book_.removeOrder(id);
                 match(order);
                 addOrderToBook(order);
@@ -58,7 +59,7 @@ public:
             Quantity fill = std::min(maker->getQuantity(), taker.getQuantity());
             trades_.push_back({ maker->getOrderId(),
                                 taker.getOrderId(),
-                                maker->getPrice().value(),
+                                maker->getPrice(),
                                 fill});
 
             taker.removeQuantity(fill);
@@ -68,8 +69,8 @@ public:
 
     bool crosses(Order& taker, Order& maker) {
         if (taker.getOrderType() == OrderType::Market) return true;
-        Price tprice = taker.getPrice().value();
-        Price mprice = maker.getPrice().value();
+        Price tprice = taker.getPrice();
+        Price mprice = maker.getPrice();
         return (taker.getSide() == Side::Buy) ? tprice >= mprice : tprice <= mprice ;
     }
 
@@ -87,4 +88,11 @@ public:
 private:
     OrderBook& book_;
     std::vector<Trade> trades_;
+
+    void fillModifyOrderPriceQuantity(Order& newOrder, Order& oldOrder) {
+        if (newOrder.getPrice() == 0)
+            newOrder.setPrice(oldOrder.getPrice());
+        if (newOrder.getQuantity() == 0)
+            newOrder.setQuantity(oldOrder.getQuantity());
+    }
 };
