@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 #include "book_types.hpp"
+#include "order.hpp"
 #include "ordertype.hpp"
 #include "types.hpp"
 
@@ -78,7 +79,17 @@ public:
         else removeInBook(sellBook_, locIt, id);
     }
 
-    void updateOrderQuantity(OrderID id, Quantity remove) {
+    void updateOrderQuantity(OrderID id, Quantity newQty) {
+        auto locIt = orders_.find(id);
+        if (locIt == orders_.end()) 
+            throw std::invalid_argument("Order " + std::to_string(id) + " does not exist");
+        
+        if (newQty - locIt->second.it->getFilledQuantity() <= 0) {
+            removeInBook(getBookBySide(locIt->second.it->getSide()), std::unordered_map<OrderID, OrderLocation>::iterator locIt, OrderID id)
+        }
+    }
+
+    void removeOrderQuantity(OrderID id, Quantity remove) {
         auto locIt = orders_.find(id);
         if (locIt == orders_.end()) 
             throw std::invalid_argument("Order " + std::to_string(id) + " does not exist");
@@ -107,6 +118,12 @@ private:
     BidBook bidBook_;
     SellBook sellBook_;
     std::unordered_map<OrderID, OrderLocation> orders_;
+
+    template<typename F>
+    decltype(auto) withBook(Side side, F&& f) {
+        if (side == Side::Buy) return f(bidBook_);
+        else return f(sellBook_);
+    }
 
     template<typename BookTypes>
     Depth populateDepth(BookTypes& book, int depth) {

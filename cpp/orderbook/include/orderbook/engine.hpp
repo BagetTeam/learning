@@ -3,56 +3,91 @@
 #include "ordertype.hpp"
 #include "types.hpp"
 #include "orderbook.hpp"
-#include <stdexcept>
+#include "shared.hpp"
+#include <variant>
 
 // matching engine determines when an incoming order can execute against them.
 class MatchingEngine {
 public:
     MatchingEngine(OrderBook& book) : book_{book} {}
 
-    void submit(Order order) {        
-        OrderID id = order.getOrderId();
-        Order* oldOrder = book_.getOrder(id);
-
-        switch (order.getOrderType()) {
-            case OrderType::Market:
-                if (oldOrder) {
+    void submit(Request req) {  
+        std::visit(overloaded {
+            [this](NewOrder order) {
+                if (book_.orderExists(order.id)) {
                     throw std::invalid_argument("Order already exists, cannot submit an existing order");
                 }
-                match(order);
-                break;
+                Order newOrder = Order(order);
+                match(newOrder);
+                addOrderToBook(newOrder);
+            },
 
-            case OrderType::Limit:
-                if (oldOrder) {
-                    throw std::invalid_argument("Order already exists, cannot submit an existing order");
-                }
-                match(order);
-                addOrderToBook(order);
-                break;
-
-            case (OrderType::Modify):
-                if (!oldOrder) {
+            [this](ModifyOrder modifyOrder) {
+                Order* order = book_.getOrder(modifyOrder.id);
+                if (!order) {
                     throw std::invalid_argument("Order does not exists, cannot modify it.");
                 }
-                if (oldOrder->getSide() != order.getSide()) {
-                    throw std::invalid_argument("Modify orders only modify price or quantity");
-                }
-                fillModifyOrderPriceQuantity(order, *oldOrder);
-                book_.removeOrder(id);
-                match(order);
-                addOrderToBook(order);
-                break;
+                Price newPrice = modifyOrder.price.value_or(order->getPrice());
+                Quantity newQuantity = modifyOrder.quantity.value_or(order->getOriginalQuantity());
 
-            case (OrderType::Cancel):
-                if (!oldOrder) {
+                if (newQuantity <= order->getFilledQuantity()) {
+                    book_.removeOrder(modifyOrder.id);
+                    return;
+                }
+
+                bool movesToBack = newPrice != order->getPrice() ||             // price changed
+                                    newQuantity > order->getOriginalQuantity(); // quantity increased
+                
+                if (!movesToBack) { // just a resize of order
+                    book_.updateOrderQuantity(modifyOrder.id, newQuantity);
+                }
+            },
+            [this](CancelOrder cancelOrder) {
+                if (!book_.orderExists(cancelOrder.id)) {
                     throw std::invalid_argument("Order does not exists, cannot cancel it.");
                 }
-                book_.removeOrder(id);
-                break;
+                book_.removeOrder(cancelOrder.id);
+            }
+        }, req);
+        // switch (order.getOrderType()) {
+        //     case OrderType::Market:
+        //         if (oldOrder) {
+        //             throw std::invalid_argument("Order already exists, cannot submit an existing order");
+        //         }
+        //         match(order);
+        //         break;
 
-            default:
-                break;
-        }
+        //     case OrderType::Limit:
+        //         if (oldOrder) {
+        //             throw std::invalid_argument("Order already exists, cannot submit an existing order");
+        //         }
+        //         match(order);
+        //         addOrderToBook(order);
+        //         break;
+
+        //     case (OrderType::Modify):
+        //         if (!oldOrder) {
+        //             throw std::invalid_argument("Order does not exists, cannot modify it.");
+        //         }
+        //         if (oldOrder->getSide() != order.getSide()) {
+        //             throw std::invalid_argument("Modify orders only modify price or quantity");
+        //         }
+        //         fillModifyOrderPriceQuantity(order, *oldOrder);
+        //         book_.removeOrder(id);
+        //         match(order);
+        //         addOrderToBook(order);
+        //         break;
+
+        //     case (OrderType::Cancel):
+        //         if (!oldOrder) {
+        //             throw std::invalid_argument("Order does not exists, cannot cancel it.");
+        //         }
+        //         book_.removeOrder(id);
+        //         break;
+
+        //     default:
+        //         break;
+        // }
     }
 
     void match(Order& taker) {
@@ -66,7 +101,7 @@ public:
                                 maker->getPrice(),
                                 fill});
 
-            taker.removeQuantity(fill);
+            taker.fill(fill);
             book_.updateOrderQuantity(maker->getOrderId(), fill);
         }
     }
@@ -80,8 +115,7 @@ public:
 
     void addOrderToBook(Order& taker) {
         if (taker.getQuantity() <= 0) return;
-        if (taker.getOrderType() != OrderType::Limit &&
-                taker.getOrderType() != OrderType::Modify) return;
+        if (taker.getOrderType() != OrderType::Limit) return;
 
         book_.addOrder(taker);
     }
@@ -93,10 +127,10 @@ private:
     OrderBook& book_;
     std::vector<Trade> trades_;
 
-    void fillModifyOrderPriceQuantity(Order& newOrder, Order& oldOrder) {
-        if (newOrder.hasPrice())
-            newOrder.setPrice(oldOrder.getPrice());
-        if (newOrder.hasQuantity())
-            newOrder.setQuantity(oldOrder.getQuantity());
+    void fillModifyOrderPriceQuantity(ModifyOrder mOrder, Order& order) {
+        if (!mOrder.price.has_value())
+            mOrder.price = order.getPrice();
+        if (!mOrder.quantity.has_value())
+            mOrder.quantity = order.getOriginalQuantity();
     }
 };
