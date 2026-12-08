@@ -27,7 +27,7 @@ struct PriceLevel {
     }
 
     void reduce(std::list<Order>::iterator it, Quantity q) {
-        it->removeQuantity(q);
+        it->fill(q);
         totalQuantity -= q;
     };
 
