@@ -11,9 +11,10 @@
 
 // =============================================================================
 // 1. Plain tests: TEST(SuiteName, TestName)
-//    Use these when each test builds everything it needs itself.
+//    For tests that build everything it needs itself.
 // =============================================================================
 
+// orders
 TEST(OrderTest, ConstructorStoresFields) {
     // Arrange + Act
     Order order(42, Side::Buy, OrderType::Limit, 100, 10);
@@ -78,6 +79,65 @@ TEST_F(OrderBookTest, InitialBookState) {
     EXPECT_EQ(book.getDepth(Side::Buy, 5), (Depth{{100, 40}, {99, 50}}));
     EXPECT_EQ(book.getDepth(Side::Sell, 2), (Depth{{101, 120}, {102, 50}}));
     EXPECT_EQ(engine.getTrades(),std::vector<Trade>{});
+}
+
+// --- Lookup by id: orderExists / getOrder / getOrderIt ---
+
+TEST_F(OrderBookTest, LookupFindsRestingOrder) {
+    EXPECT_TRUE(book.orderExists(3));
+
+    Order* order = book.getOrder(3);
+    ASSERT_NE(order, nullptr);
+    EXPECT_EQ(order->getOrderId(), 3u);
+    EXPECT_EQ(order->getSide(), Side::Buy);
+    EXPECT_EQ(order->getPrice(), 99u);
+    EXPECT_EQ(order->getQuantity(), 50u);
+
+    auto it = book.getOrderIt(3);
+    ASSERT_TRUE(it.has_value());
+    EXPECT_EQ(&**it, order);   // iterator and pointer refer to the same stored order
+}
+
+TEST_F(OrderBookTest, LookupMissingIdReturnsEmpty) {
+    EXPECT_FALSE(book.orderExists(999));
+    EXPECT_EQ(book.getOrder(999), nullptr);
+    EXPECT_FALSE(book.getOrderIt(999).has_value());
+}
+
+// --- Best order on each side: best price, then earliest arrival ---
+
+TEST_F(OrderBookTest, BestBidOrderIsFirstInQueueAtBestPrice) {
+    Order* best = book.bestBidOrder();
+    ASSERT_NE(best, nullptr);
+    EXPECT_EQ(best->getOrderId(), 1u);   // #1, #2, #4 all at 100; #1 arrived first
+}
+
+TEST_F(OrderBookTest, BestSellOrderIsFirstInQueueAtBestPrice) {
+    Order* best = book.bestSellOrder();
+    ASSERT_NE(best, nullptr);
+    EXPECT_EQ(best->getOrderId(), 5u);   // #5 and #7 at 101; #5 arrived first
+}
+
+TEST_F(OrderBookTest, BestOrderMovesToNextInQueueWhenFrontLeaves) {
+    book.removeOrder(1);
+    book.removeOrder(5);
+
+    ASSERT_NE(book.bestBidOrder(), nullptr);
+    ASSERT_NE(book.bestSellOrder(), nullptr);
+    EXPECT_EQ(book.bestBidOrder()->getOrderId(), 2u);
+    EXPECT_EQ(book.bestSellOrder()->getOrderId(), 7u);
+}
+
+// Plain TEST: needs an *empty* book, so the fixture's setup would get in the way.
+TEST(EmptyOrderBookTest, QueriesReturnEmpty) {
+    OrderBook book;
+
+    EXPECT_EQ(book.bestBidPrice(), std::nullopt);
+    EXPECT_EQ(book.bestSellPrice(), std::nullopt);
+    EXPECT_EQ(book.bestBidOrder(), nullptr);
+    EXPECT_EQ(book.bestSellOrder(), nullptr);
+    EXPECT_FALSE(book.orderExists(1));
+    EXPECT_TRUE(book.getDepth(Side::Buy, 5).empty());
 }
 
 TEST_F(OrderBookTest, AddingBidOrders) {
