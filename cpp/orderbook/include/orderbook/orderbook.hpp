@@ -85,7 +85,18 @@ public:
             throw std::invalid_argument("Order " + std::to_string(id) + " does not exist");
         
         if (newQty - locIt->second.it->getFilledQuantity() <= 0) {
-            removeInBook(getBookBySide(locIt->second.it->getSide()), std::unordered_map<OrderID, OrderLocation>::iterator locIt, OrderID id)
+            if (locIt->second.side == Side::Buy) removeInBook(bidBook_, locIt, id);
+            else removeInBook(sellBook_, locIt, id);
+        }
+        else {
+            Quantity diff = locIt->second.it->getOriginalQuantity() - newQty;
+            if (diff > 0) { // reduced quantity
+                if (locIt->second.side == Side::Buy) reduceInBook(bidBook_, locIt, id, diff);
+                else reduceInBook(sellBook_, locIt, id, diff);
+            }
+            else {
+
+            }
         }
     }
 
@@ -119,11 +130,6 @@ private:
     SellBook sellBook_;
     std::unordered_map<OrderID, OrderLocation> orders_;
 
-    template<typename F>
-    decltype(auto) withBook(Side side, F&& f) {
-        if (side == Side::Buy) return f(bidBook_);
-        else return f(sellBook_);
-    }
 
     template<typename BookTypes>
     Depth populateDepth(BookTypes& book, int depth) {
