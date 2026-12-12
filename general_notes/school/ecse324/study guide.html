@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECSE 324 Study Guide — Computer Organization</title>
+<style>
+:root{
+  --paper:#faf7f2; --card:#fffdf9; --ink:#22252b; --ink2:#5a5f69; --ink3:#8a8f98;
+  --rule:#e6e0d6; --rule2:#d8d0c2;
+  --accent:#1f5f8b; --accent-soft:#e3eef6; --accent2:#7a3e9d; --accent2-soft:#f1e8f7;
+  --good:#2e7d4f; --good-soft:#e4f3ea; --warn:#a86400; --warn-soft:#fcf0dc; --bad:#b33a3a; --bad-soft:#f9e3e3;
+  --code-bg:#f3efe8; --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Charter,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --tag:#d7e8f5; --idx:#f7e2d3; --off:#e9e9ef;
+}
+[data-theme="dark"]{
+  --paper:#16181c; --card:#1d2026; --ink:#e7e3db; --ink2:#a9adb5; --ink3:#7d828b;
+  --rule:#2d3139; --rule2:#3a3f48;
+  --accent:#7fb6e0; --accent-soft:#1f3242; --accent2:#c7a0e0; --accent2-soft:#33263d;
+  --good:#7fcf9c; --good-soft:#1d3327; --warn:#e8b25a; --warn-soft:#3a2e1a; --bad:#ec8f8f; --bad-soft:#3b2222;
+  --code-bg:#23262d; --tag:#24405a; --idx:#4a3324; --off:#2c2e36;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+/* layout */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:100vh}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--rule);padding:28px 18px 40px;background:var(--paper)}
+nav.toc .brand{font:600 13px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:4px}
+nav.toc .title{font:600 21px/1.2 var(--serif);margin-bottom:18px}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:none}
+nav.toc li a{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:7px;text-decoration:none;color:var(--ink2);font-size:14px;line-height:1.35}
+nav.toc li a:hover{background:var(--accent-soft);color:var(--ink)}
+nav.toc li a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.toc .prog{font:12px var(--mono);color:var(--ink3);white-space:nowrap}
+nav.toc .prog.done{color:var(--good)}
+.toc-tools{margin-top:22px;display:flex;flex-direction:column;gap:8px}
+main{padding:44px 56px 120px;max-width:900px}
+@media (max-width:960px){.layout{grid-template-columns:1fr}nav.toc{position:relative;height:auto;border-right:0;border-bottom:1px solid var(--rule)}main{padding:28px 18px 80px}}
+/* typography */
+header.hero h1{font:600 40px/1.12 var(--serif);margin:0 0 10px;letter-spacing:-.01em}
+header.hero p.sub{color:var(--ink2);margin:0 0 6px;font-size:17px}
+h2{font:600 30px/1.2 var(--serif);margin:0 0 6px;letter-spacing:-.01em}
+h2 .num{color:var(--accent);margin-right:10px}
+h3{font:600 13px/1.3 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--ink3);margin:36px 0 12px;display:flex;align-items:center;gap:10px}
+h3::after{content:"";flex:1;height:1px;background:var(--rule)}
+h4{font:600 17px/1.35 var(--serif);margin:26px 0 8px}
+p{margin:0 0 14px}
+.lead{font-size:17.5px;color:var(--ink);border-left:3px solid var(--accent);padding:2px 0 2px 16px;margin:10px 0 22px}
+.lecref{font:12.5px var(--mono);color:var(--ink3);margin-bottom:14px}
+section.topic{background:var(--card);border:1px solid var(--rule);border-radius:16px;padding:38px 44px 34px;margin:0 0 36px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+@media (max-width:700px){section.topic{padding:26px 18px}}
+ul,ol{margin:0 0 14px;padding-left:22px}
+li{margin:3px 0}
+strong{font-weight:650}
+code,kbd{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre{font:13.5px/1.55 var(--mono);background:var(--code-bg);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;overflow:auto;margin:0 0 16px}
+pre code{background:none;padding:0;font-size:inherit}
+pre .c{color:var(--ink3)}
+pre .k{color:var(--accent2);font-weight:600}
+.formula{font:15px/1.6 var(--mono);background:var(--accent-soft);border-radius:10px;padding:12px 16px;margin:6px 0 16px;overflow:auto}
+table{border-collapse:collapse;width:100%;margin:6px 0 18px;font-size:14.5px}
+th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-weight:650;color:var(--ink2);background:var(--paper);border-bottom:1px solid var(--rule2);font-size:13px;letter-spacing:.02em}
+td.m,th.m{font-family:var(--mono);font-size:13.5px}
+.tbl-wrap{overflow:auto}
+/* callouts */
+.callout{border-radius:10px;padding:12px 16px 12px 16px;margin:4px 0 18px;font-size:15px;border:1px solid transparent}
+.callout .lbl{font:700 11.5px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;display:block;margin-bottom:6px}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+.callout.key{background:var(--accent-soft)}.callout.key .lbl{color:var(--accent)}
+.callout.warn{background:var(--warn-soft)}.callout.warn .lbl{color:var(--warn)}
+.callout.tip{background:var(--good-soft)}.callout.tip .lbl{color:var(--good)}
+.example{border:1px solid var(--rule2);border-radius:12px;margin:8px 0 20px;overflow:hidden}
+.example > .ex-h{background:var(--paper);padding:8px 14px;font:600 13px var(--sans);color:var(--ink2);border-bottom:1px solid var(--rule)}
+.example > .ex-h b{color:var(--accent2);letter-spacing:.06em;text-transform:uppercase;font-size:11.5px;margin-right:8px}
+.example > .ex-b{padding:14px 16px 4px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-left:34px;margin:8px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font:600 12px/22px var(--sans);text-align:center}
+.bits{font-family:var(--mono);letter-spacing:.06em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+figure{margin:10px 0 22px}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--ink3);margin-top:6px;text-align:center}
+/* questions */
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.qtools{display:flex;gap:8px}
+button,.btn{font:600 13px var(--sans);border:1px solid var(--rule2);background:var(--card);color:var(--ink);padding:6px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+[data-theme="dark"] button.primary{color:#10202c}
+button.primary:hover{filter:brightness(1.07);color:#fff}
+details.q{border:1px solid var(--rule);border-radius:10px;margin:10px 0;background:var(--card);transition:border-color .15s}
+details.q[open]{border-color:var(--rule2)}
+details.q>summary{list-style:none;cursor:pointer;padding:12px 14px 12px 14px;display:flex;gap:12px;align-items:flex-start}
+details.q>summary::-webkit-details-marker{display:none}
+details.q>summary .qid{flex:none;font:700 12px/22px var(--mono);min-width:34px;text-align:center;border-radius:6px;height:22px}
+.easy .qid{background:var(--good-soft);color:var(--good)}
+.med .qid{background:var(--warn-soft);color:var(--warn)}
+.hard .qid{background:var(--bad-soft);color:var(--bad)}
+details.q>summary .qt{flex:1}
+details.q>summary .rev{flex:none;font:600 12px var(--sans);color:var(--accent);white-space:nowrap;padding-top:2px}
+details.q>summary .rev::before{content:"Show answer ▸"}
+details.q[open]>summary .rev::before{content:"Hide ▾"}
+details.q .ans{border-top:1px dashed var(--rule2);margin:0 14px 0 60px;padding:10px 2px 4px}
+details.q .ans::before{content:"Answer";display:block;margin-bottom:4px;font:700 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--good)}
+details.q .gotit{display:flex;justify-content:flex-end;padding:0 14px 10px}
+details.q .gotit label{font-size:12.5px;color:var(--ink2);cursor:pointer;display:flex;gap:6px;align-items:center}
+details.q.got{border-left:4px solid var(--good)}
+/* interactive widgets */
+.widget{border:1.5px solid var(--accent);border-radius:14px;margin:12px 0 24px;overflow:hidden;background:var(--card)}
+.widget>.w-h{background:var(--accent-soft);padding:10px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.widget>.w-h .wt{font:700 12px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.widget>.w-h .wd{font-size:14px;color:var(--ink2)}
+.widget>.w-b{padding:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin-bottom:12px}
+.ctrl label{display:flex;flex-direction:column;font:600 12px var(--sans);color:var(--ink2);gap:4px}
+.ctrl input,.ctrl select,.ctrl textarea{font:14px var(--mono);padding:6px 8px;border:1px solid var(--rule2);border-radius:7px;background:var(--paper);color:var(--ink);min-width:0}
+.ctrl input[type=number]{width:88px}
+.ctrl input[type=checkbox]{width:auto}
+.ctrl .chk{flex-direction:row;align-items:center;gap:6px;padding-bottom:6px}
+.out{font-size:14px}
+.err{color:var(--bad);font-weight:600}
+.fieldbar{display:flex;overflow-x:auto;border:1px solid var(--rule2);border-radius:8px;overflow:hidden;font:600 12.5px var(--mono);margin:6px 0 14px}
+.fieldbar>div{min-width:max-content;flex-basis:0;padding:9px 10px;text-align:center;border-right:1px solid var(--rule2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fieldbar>div:last-child{border-right:0}
+.f-tag{background:var(--tag)}.f-idx{background:var(--idx)}.f-off{background:var(--off)}
+.f-s{background:var(--bad-soft)}.f-e{background:var(--accent2-soft)}.f-m{background:var(--tag)}
+.hit{color:var(--good);font-weight:700}.miss{color:var(--bad);font-weight:700}
+.bitgrid{display:inline-flex;gap:2px;font:600 14px var(--mono)}
+.bitgrid span{display:inline-block;width:20px;text-align:center;padding:3px 0;border-radius:3px}
+.stat{display:inline-block;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:6px 12px;margin:0 8px 8px 0;font-size:13.5px}
+.stat b{font-family:var(--mono)}
+/* datapath stepper */
+.dp-stage rect.box{fill:var(--card);stroke:var(--rule2);stroke-width:1.4;transition:all .2s}
+.dp-stage.on rect.box{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2.4}
+.dp-stage.idle rect.box{stroke-dasharray:4 4;opacity:.55}
+.dp-stage text{fill:var(--ink)}
+.dp-stage .sub{fill:var(--ink2)}
+.dp-reg rect{fill:var(--accent2-soft);stroke:var(--accent2);stroke-width:1.2}
+.dp-reg text{fill:var(--ink);font-weight:700}
+.svg-ink{fill:var(--ink)} .svg-ink2{fill:var(--ink2)} .svg-line{stroke:var(--ink3);fill:none}
+.rtn-box{font:14px/1.6 var(--mono);background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;min-height:76px}
+.rtn-box .step{font:700 12px var(--sans);color:var(--accent);letter-spacing:.06em;text-transform:uppercase;display:block;margin-bottom:2px}
+/* pipeline grid */
+.pipe{display:grid;gap:3px;font:600 13px var(--mono);align-items:center;margin:4px 0 10px;overflow:auto}
+.pipe .lab{font-family:var(--mono);font-weight:500;font-size:12.5px;padding-right:10px;white-space:nowrap}
+.pipe .cc{text-align:center;color:var(--ink3);font-size:11.5px;font-weight:500}
+.pipe .cell{text-align:center;border:1px solid var(--rule2);border-radius:6px;padding:5px 0;min-width:38px}
+.pipe .cell.stall{background:var(--warn-soft);border-color:var(--warn);color:var(--warn);font-size:11px}
+.pipe .cell.fwd{background:var(--accent-soft);border-color:var(--accent)}
+.pipe .cell.flush{background:var(--bad-soft);border-color:var(--bad);color:var(--bad);font-size:11px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border-radius:999px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+[data-theme="dark"] .seg button.on{color:#10202c}
+footer{color:var(--ink3);font-size:13px;margin-top:40px}
+@media print{nav.toc,.qtools,.widget .ctrl,button{display:none!important}.layout{display:block}section.topic{break-inside:auto;box-shadow:none}details.q .ans{display:block}}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="toc" id="toc">
+  <div class="brand">McGill · Fall 2026</div>
+  <div class="title">ECSE 324<br>Study Guide</div>
+  <ol id="toc-list"></ol>
+  <div class="toc-tools">
+    <button id="theme-btn" type="button">Toggle dark mode</button>
+    <button id="reset-btn" type="button">Reset “got it” marks</button>
+  </div>
+</nav>
+<main>
+<header class="hero">
+  <h1>Computer Organization — the whole course in one place</h1>
+  <p class="sub">All 11 lectures of ECSE 324 (Fenster / Gross, Fall 2026), checked against the tutorials, labs and the three practice problem sets.</p>
+  <p class="lecref">Final: 60% · closed book · no crib sheet</p>
+</header>
+
+<div class="callout key"><span class="lbl">How to use this guide</span>
+<p>Each topic has <strong>Learn</strong> (ideas + worked examples), then <strong>Practice</strong>: <span class="bits" style="color:var(--good)">E</span> easy recall, <span class="bits" style="color:var(--warn)">M</span> medium and <span class="bits" style="color:var(--bad)">H</span> hard exam-style problems. Commit to an answer before you reveal it, then tick <em>Got it</em> — your progress shows in the sidebar (saved in this browser). The interactive boxes (blue border) let you generate your own examples for the hardest topics.</p>
+<p><strong>Plan:</strong> one or two topics per sitting → the mock exam (§14) cold → redo every miss two days later.</p>
+</div>
+
+<div class="callout warn"><span class="lbl">Errata in the course material (corrected here)</span>
+<ul>
+<li>L1: 1 KB = 10³ B and 1 MB = 10⁶ B (slides say 10¹⁰, 10²⁰). L8: SRAM is <em>faster</em> than DRAM; RAS latches the <em>row</em>.</li>
+<li>L5: the for-loop exit should be <code>BGE</code>, not <code>BLT</code>; the dot-product accumulator starts at <code>MOV R3, #0</code>. L6: the WRITEWAIT loop tests R3 but loaded R4.</li>
+<li>L11: the 0xA12C + 0x546F slide ends with a wrong exponent — the correct result is 0x546F (see §13).</li>
+<li>PS1 solutions: Q1a = 0x82D366A2, Q1b SP drops by 16; Q8a 100 ns → 10 MHz. PS2 Q2 trace has a false hit. PS3: Q1 = 0x3EAA7EFA, Q4a sign bit is 0, Q2 multiplies by −5 instead of −4.</li>
+</ul></div>
+
+<!-- ============ 1 ============ -->
+<section class="topic" id="s1" data-short="Numbers &amp; 2's complement">
+<h2><span class="num">1</span>Data representation &amp; integer arithmetic</h2>
+<div class="lecref">Lecture 1</div>
+<p class="lead">Everything is a bit pattern; meaning is imposed by the programmer. Convert fluently between bases and signed formats, and recognise overflow on sight.</p>
+
+<h3>Learn</h3>
+<h4>Units and other data</h4>
+<p>SI prefixes are powers of 10, IEC prefixes powers of 2: <strong>1 KB = 10³ B</strong>, <strong>1 KiB = 2¹⁰ = 1024 B</strong> (likewise MB/MiB = 10⁶/2²⁰, GB/GiB = 10⁹/2³⁰). ASCII stores one character per byte; Unicode covers other scripts and emoji. An RGB bitmap uses 3 B per pixel (CMYK 4 B): 256 × 256 × 3 = 196 608 B = 192 KiB. Audio is sampled at a fixed rate with a fixed resolution.</p>
+
+<h4>Conversions</h4>
+<div class="two">
+<div class="example"><div class="ex-h"><b>Example</b>13 → binary (repeated ÷2)</div><div class="ex-b">
+<pre>13 ÷ 2 = 6 r <b>1</b>   ← LSB
+ 6 ÷ 2 = 3 r <b>0</b>
+ 3 ÷ 2 = 1 r <b>1</b>
+ 1 ÷ 2 = 0 r <b>1</b>   ← MSB
+          → 1101₂</pre></div></div>
+<div class="example"><div class="ex-h"><b>Example</b>binary ↔ hex (groups of 4)</div><div class="ex-b">
+<pre>1011 0101 0101₂
+   B    5    5  → 0xB55
+
+1011₂ = 8 + 2 + 1 = 11</pre></div></div>
+</div>
+
+<h4>Signed representations (n bits)</h4>
+<div class="tbl-wrap"><table>
+<tr><th>Format</th><th>Negate by</th><th>Range</th><th>Zeros</th><th>Plain adder works?</th></tr>
+<tr><td>Sign/magnitude</td><td>flip MSB</td><td>−(2ⁿ⁻¹−1) … 2ⁿ⁻¹−1</td><td>+0, −0</td><td>No — needs compare/subtract logic</td></tr>
+<tr><td>1's complement</td><td>invert all bits</td><td>−(2ⁿ⁻¹−1) … 2ⁿ⁻¹−1</td><td>+0, −0</td><td>No (end-around carry)</td></tr>
+<tr><td><strong>2's complement</strong></td><td>invert, add 1</td><td>−2ⁿ⁻¹ … 2ⁿ⁻¹−1</td><td>one</td><td><strong>Yes</strong> — why every CPU uses it</td></tr>
+</table></div>
+<div class="callout tip"><span class="lbl">Shortcut</span><p>2's complement by hand: copy bits from the right up to and including the first 1, invert the rest. 0011<b>00</b> → 1101<b>00</b>.</p></div>
+
+<div class="two">
+<div><table>
+<tr><th class="m">Bits</th><th>Unsigned</th><th>1's</th><th>2's</th><th>S/M</th></tr>
+<tr><td class="m">000</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td class="m">011</td><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+<tr><td class="m">100</td><td>4</td><td>−3</td><td>−4</td><td>−0</td></tr>
+<tr><td class="m">101</td><td>5</td><td>−2</td><td>−3</td><td>−1</td></tr>
+<tr><td class="m">110</td><td>6</td><td>−1</td><td>−2</td><td>−2</td></tr>
+<tr><td class="m">111</td><td>7</td><td>−0</td><td>−1</td><td>−3</td></tr>
+</table></div>
+<div class="example"><div class="ex-h"><b>Example</b>−3 + (−6), 5-bit 2's complement</div><div class="ex-b">
+<pre>   1 1 1 0 1   (−3)
+ + 1 1 0 1 0   (−6)
+ ───────────
+ 1 1 0 1 1 1   drop carry → 10111
+ check: invert+1 = 01001 = 9 → −9 ✓</pre></div></div>
+</div>
+
+<p><strong>Sign/magnitude addition</strong> needs an algorithm: same signs → add magnitudes, keep the sign; different signs → subtract smaller magnitude from larger, take the larger's sign. Subtraction in 2's complement: A − B = A + (~B + 1).</p>
+
+<div class="callout key"><span class="lbl">Overflow</span>
+<ul><li><strong>Unsigned:</strong> a carry out of the MSB.</li>
+<li><strong>Signed:</strong> only when both operands have the same sign, detected when the result's sign differs. Hardware: <code>V = C_in(MSB) XOR C_out(MSB)</code>.</li></ul></div>
+<p><strong>Sign extension:</strong> unsigned → pad 0s; 2's/1's complement → copy the sign bit (1010 → 11111010); sign/magnitude → keep MSB as sign, insert 0s after it (110 → 10010).</p>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Convert 45 to binary and hex.</span><span class="rev"></span></summary><div class="ans"><p>45 = 32 + 8 + 4 + 1 = <span class="bits">101101₂</span> = 0x2D.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Range of 8-bit 2's complement? Of 8-bit sign/magnitude?</span><span class="rev"></span></summary><div class="ans"><p>2's: −128 … +127. Sign/magnitude (and 1's): −127 … +127, with two zeros.</p></div></details>
+<details class="q easy"><summary><span class="qid">E3</span><span class="qt">Two reasons 2's complement is the standard.</span><span class="rev"></span></summary><div class="ans"><p>A single zero, and add/subtract use the same plain binary adder as unsigned numbers.</p></div></details>
+<details class="q easy"><summary><span class="qid">E4</span><span class="qt">When can adding two 2's complement numbers overflow?</span><span class="rev"></span></summary><div class="ans"><p>Only when both operands have the same sign; the result then shows the opposite sign.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">Write −27 in 8-bit sign/magnitude, 1's complement and 2's complement.</span><span class="rev"></span></summary><div class="ans"><p>27 = 00011011 → S/M <span class="bits">10011011</span>, 1's <span class="bits">11100100</span>, 2's <span class="bits">11100101</span>.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">Interpret 0xF3 as unsigned, sign/magnitude, 1's and 2's complement.</span><span class="rev"></span></summary><div class="ans"><p>1111 0011 → unsigned 243; S/M: magnitude 1110011 = 115 → −115; 1's: invert → 12 → −12; 2's: 243 − 256 = −13.</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Compute −20 − 13 in 6-bit 2's complement. Overflow?</span><span class="rev"></span></summary><div class="ans"><pre>−20 = 101100     −13 = 110011
+101100 + 110011 = 1 011111 → 011111 = +31</pre><p>Two negatives gave a positive → <strong>overflow</strong> (−33 is below the minimum −32).</p></div></details>
+<details class="q med"><summary><span class="qid">M4</span><span class="qt">4-bit: 1001 + 1000. Overflow as unsigned? As 2's complement?</span><span class="rev"></span></summary><div class="ans"><p>= 1 0001. Unsigned 9 + 8 = 17 → carry out → overflow. Signed −7 + (−8) = −15 → overflow (result +1).</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">Using V = C<sub>in</sub>(MSB) ⊕ C<sub>out</sub>, show 0111 + 0001 overflows but 1111 + 0001 does not.</span><span class="rev"></span></summary><div class="ans"><p>0111 + 0001: carry into MSB = 1, carry out = 0 → V = 1 (7 + 1 = 8 doesn't fit). 1111 + 0001: carry in = 1, carry out = 1 → V = 0; result 0000 = −1 + 1 ✓.</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">Sign-extend 1011 and 0110 to 8 bits as (a) 2's complement (b) sign/magnitude.</span><span class="rev"></span></summary><div class="ans"><p>(a) 11111011 (−5), 00000110. (b) 10000011 (−3), 00000110.</p></div></details>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="topic" id="s2" data-short="Memory model &amp; RISC">
+<h2><span class="num">2</span>Inside a computer: memory, byte order, RISC</h2>
+<div class="lecref">Lecture 1</div>
+<p class="lead">The processor sees memory as one byte-addressable array holding both code and data, and moves data between it and a few registers — one instruction at a time, via the fetch-execute cycle.</p>
+<h3>Learn</h3>
+<p><strong>Microprocessor</strong>: RAM/storage/peripherals off-chip. <strong>Microcontroller</strong>: RAM, flash, GPIOs on-chip. <strong>Toolchain</strong>: C → compiler → assembly (1-to-1 with machine code) → assembler → objects → linker → loaded program.</p>
+<p><strong>Addressing:</strong> n address bits → 2ⁿ addresses; byte-addressable means each holds a byte, so 32 bits → 4 GiB. A <strong>word</strong> is the CPU's natural chunk: 4 B on a 32-bit CPU (half-word 2 B).</p>
+<div class="two">
+<div>
+<h4 style="margin-top:6px">Endianness — 0xDEADBEEF at 0x00</h4>
+<table><tr><th class="m">Addr</th><th>Big endian</th><th>Little endian</th></tr>
+<tr><td class="m">0x00</td><td class="m">DE</td><td class="m">EF</td></tr>
+<tr><td class="m">0x01</td><td class="m">AD</td><td class="m">BE</td></tr>
+<tr><td class="m">0x02</td><td class="m">BE</td><td class="m">AD</td></tr>
+<tr><td class="m">0x03</td><td class="m">EF</td><td class="m">DE</td></tr></table>
+<p style="font-size:14px">ARMv7 (Cortex-A9) is <strong>little endian</strong>: LSB at the lowest address.</p>
+</div>
+<div>
+<h4 style="margin-top:6px">Alignment</h4>
+<p>An access of size s starts at a multiple of s: bytes anywhere, half-words ×2, words ×4, double-words ×8.</p>
+<h4>Special registers</h4>
+<p><strong>PC</strong> = address of the next instruction (the bookmark). <strong>IR</strong> = machine code of the current instruction.</p>
+</div></div>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>RISC (ARM)</th><th>CISC (x86)</th></tr>
+<tr><td>Instruction set</td><td>small, simple</td><td>large (~1500 on x86-64)</td></tr>
+<tr><td>Length</td><td>fixed (32 bits)</td><td>variable</td></tr>
+<tr><td>Memory</td><td>load/store only; ALU on registers</td><td>ALU operands may be in memory</td></tr>
+<tr><td>Programs</td><td>larger</td><td>denser</td></tr>
+<tr><td>Hardware</td><td>simple decode → fast clock, fewer gates, low power, easy to pipeline</td><td>complex decode, usually microcoded</td></tr>
+</table></div>
+<p>RTN: <code>LDR R2, LOC</code> ≡ R2 ← MEM[LOC]; <code>STR R2, LOC</code> ≡ MEM[LOC] ← R2; <code>ADD R2, R1, R3</code> ≡ R2 ← R1 + R3.</p>
+<div class="callout key"><span class="lbl">Fetch-execute cycle</span>
+<ol class="steps" style="margin:4px 0 0"><li>Fetch MEM[PC] into IR</li><li>Decode, read source registers</li><li>Execute in the ALU (result or address)</li><li>Memory access (loads/stores only)</li><li>Write back to the destination register</li><li>PC ← PC + 4 unless a branch changes it</li></ol></div>
+<p>Default is <strong>straight-line</strong> execution; <strong>branches</strong> load another address into the PC — conditionally (if, loops) or unconditionally (calls).</p>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Can a word be read at 0x1006? At 0x1008?</span><span class="rev"></span></summary><div class="ans"><p>0x1006 is not a multiple of 4 → misaligned. 0x1008 → fine.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Which instructions may touch memory in a load/store architecture?</span><span class="rev"></span></summary><div class="ans"><p>Only loads and stores.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">Memory from 0: 11, AD, FF, 00, 5B, 00. Little-endian half-word and word at 0? Big-endian?</span><span class="rev"></span></summary><div class="ans"><p>Little: 0xAD11 and 0x00FFAD11. Big: 0x11AD and 0x11ADFF00.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">Store 0x12345678 at 0x100 (ARMv7). Byte at 0x102? Result of LDRB from 0x100?</span><span class="rev"></span></summary><div class="ans"><p>0x100=78, 0x101=56, <strong>0x102=34</strong>, 0x103=12. LDRB → 0x00000078.</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Three benefits of CISC; three of RISC.</span><span class="rev"></span></summary><div class="ans"><p>CISC: denser programs (less instruction memory), fewer instructions per task, memory operands/complex addressing in one instruction. RISC: fixed-length simple decode (small control, short delay, high clock), fewer gates/lower power, easy pipelining.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">24-bit byte addresses, 64-bit words: address space? Aligned words? Which bits are 0 for aligned words?</span><span class="rev"></span></summary><div class="ans"><p>2²⁴ B = 16 MiB; 2²⁴/8 = 2²¹ aligned words; A2–A0 = 0.</p></div></details>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="topic" id="s3" data-short="Datapath &amp; RTN">
+<h2><span class="num">3</span>CPU datapath, RTN traces &amp; control</h2>
+<div class="lecref">Lectures 2–3</div>
+<p class="lead">In the course's non-pipelined RISC datapath every instruction takes five cycles, and data makes <strong>one hop per cycle</strong>: out of a register, through combinational logic, into exactly one destination register. Exams ask you to write the RTN for each step.</p>
+
+<h3>Learn</h3>
+<div class="widget" id="w-dp">
+  <div class="w-h"><span class="wt">Interactive</span><span class="wd">Step an instruction through the five stages and watch which hardware is busy.</span></div>
+  <div class="w-b">
+    <div class="ctrl">
+      <label>Instruction<select id="dp-instr"></select></label>
+      <div style="display:flex;gap:8px"><button type="button" id="dp-prev">◂ Prev</button><button type="button" class="primary" id="dp-next">Next step ▸</button><button type="button" id="dp-reset">Reset</button></div>
+    </div>
+    <figure style="margin:4px 0 12px">
+    <svg viewBox="0 0 846 214" role="img" aria-label="Five-stage datapath: fetch, decode, execute, memory, write-back with interstage registers">
+      <defs><marker id="dpa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker></defs>
+      <g font-family="var(--sans)" font-size="12">
+      <path class="svg-line" d="M130 96H184" marker-end="url(#dpa)"/><path class="svg-line" d="M306 96H360" marker-end="url(#dpa)"/><path class="svg-line" d="M482 96H536" marker-end="url(#dpa)"/><path class="svg-line" d="M658 96H712" marker-end="url(#dpa)"/>
+      <path class="svg-line" d="M774 150V192H246V152" marker-end="url(#dpa)"/>
+      <text class="svg-ink2" x="510" y="207" text-anchor="middle" font-size="11.5">write-back: register file writes RY into Rd</text>
+      <path class="svg-line" d="M422 42V18H70V40" marker-end="url(#dpa)"/>
+      <text class="svg-ink2" x="246" y="13" text-anchor="middle" font-size="11.5">branch taken: PC ← PC + offset</text>
+      <g class="dp-stage" id="dp-s1"><rect class="box" x="10" y="42" width="120" height="108" rx="10"/><text x="70" y="64" text-anchor="middle" font-weight="700" font-size="13">1 · Fetch</text><text class="sub" x="70" y="88" text-anchor="middle">MuxMA selects PC</text><text class="sub" x="70" y="106" text-anchor="middle">IR ← MEM data</text><text class="sub" x="70" y="124" text-anchor="middle">PC ← PC + 4</text></g>
+      <g class="dp-stage" id="dp-s2"><rect class="box" x="186" y="42" width="120" height="108" rx="10"/><text x="246" y="64" text-anchor="middle" font-weight="700" font-size="13">2 · Decode</text><text class="sub" x="246" y="88" text-anchor="middle">control decodes IR</text><text class="sub" x="246" y="106" text-anchor="middle">register file</text><text class="sub" x="246" y="124" text-anchor="middle">reads Rn, Rm</text></g>
+      <g class="dp-stage" id="dp-s3"><rect class="box" x="362" y="42" width="120" height="108" rx="10"/><text x="422" y="64" text-anchor="middle" font-weight="700" font-size="13">3 · Execute</text><text class="sub" x="422" y="88" text-anchor="middle">MuxB: RB or imm</text><text class="sub" x="422" y="106" text-anchor="middle">ALU computes</text><text class="sub" x="422" y="124" text-anchor="middle">result / address</text></g>
+      <g class="dp-stage" id="dp-s4"><rect class="box" x="538" y="42" width="120" height="108" rx="10"/><text x="598" y="64" text-anchor="middle" font-weight="700" font-size="13">4 · Memory</text><text class="sub" x="598" y="88" text-anchor="middle">MuxMA selects RZ</text><text class="sub" x="598" y="106" text-anchor="middle">read or write</text><text class="sub" x="598" y="124" text-anchor="middle">MuxY → RY</text></g>
+      <g class="dp-stage" id="dp-s5"><rect class="box" x="714" y="42" width="120" height="108" rx="10"/><text x="774" y="64" text-anchor="middle" font-weight="700" font-size="13">5 · Write-back</text><text class="sub" x="774" y="88" text-anchor="middle">register file</text><text class="sub" x="774" y="106" text-anchor="middle">writes RY</text><text class="sub" x="774" y="124" text-anchor="middle">into Rd</text></g>
+      <g class="dp-reg"><rect x="134" y="104" width="48" height="22" rx="5"/><text x="158" y="119" text-anchor="middle">IR</text></g>
+      <g class="dp-reg"><rect x="309" y="104" width="50" height="22" rx="5"/><text x="334" y="119" text-anchor="middle">RA RB</text></g>
+      <g class="dp-reg"><rect x="485" y="104" width="50" height="22" rx="5"/><text x="510" y="119" text-anchor="middle">RZ RM</text></g>
+      <g class="dp-reg"><rect x="661" y="104" width="50" height="22" rx="5"/><text x="686" y="119" text-anchor="middle">RY</text></g>
+      </g>
+    </svg></figure>
+    <div class="rtn-box" id="dp-rtn"></div>
+  </div>
+</div>
+
+<h4>Building blocks</h4>
+<ul>
+<li><strong>Register file</strong> — n registers, one write port (enable, select C, data in), two read ports (select A/B). A decoder steers the write enable; one n:1 mux per read port.</li>
+<li><strong>ALU</strong> — two inputs, one output, function set by control; combinational except multiply/divide.</li>
+<li><strong>Interstage registers</strong> — RA, RB (operands), RZ (ALU result or effective address), RM (store data, a.k.a. MDR), RY (value to write back). No write enables.</li>
+<li><strong>Muxes</strong> — MuxB (RB or immediate), MuxY (RZ, memory data or return address), MuxMA (PC for fetch, RZ for data).</li>
+<li><strong>Immediate block</strong> extends the IR's immediate to 32 bits; the <strong>instruction address generator</strong> makes PC + 4, PC + offset, or a return address.</li>
+</ul>
+<p>Instruction fields sit in the same bit positions across formats (op-code, Rn, Rd, then Rm / imm12 / operand2) so the control unit stays small. Register fields are 4 bits (16 registers).</p>
+
+<div class="tbl-wrap"><table>
+<tr><th>Step</th><th>ADD R3, R4, R5</th><th>LDR R5, [R4, #32]</th><th>STR R5, [R8, #32]</th></tr>
+<tr><td>1</td><td colspan="3">MEM ADDR ← PC, read, IR ← MEM DATA, PC ← PC + 4 (identical for every instruction)</td></tr>
+<tr><td>2</td><td>decode; RA ← R4, RB ← R5</td><td>decode; RA ← R4</td><td>decode; RA ← R8, RB ← R5</td></tr>
+<tr><td>3</td><td>RZ ← RA + RB</td><td>RZ ← RA + 32</td><td>RZ ← RA + 32, RM ← RB</td></tr>
+<tr><td>4</td><td>RY ← RZ</td><td>MEM ADDR ← RZ, read, RY ← MEM DATA</td><td>MEM ADDR ← RZ, write, MEM DATA ← RM</td></tr>
+<tr><td>5</td><td>R3 ← RY</td><td>R5 ← RY</td><td>— (no write-back)</td></tr>
+</table></div>
+<div class="callout key"><span class="lbl">Rules for legal RTN</span>
+<p>Many transfers may share a cycle, but each register gets <strong>one source per cycle</strong> (RA ← RB and RC ← RB: fine; RA ← RB and RA ← RC: illegal). A value written this cycle can't also be used this cycle. Memory steps may stall until the memory signals completion — the reason RISC confines memory access to loads/stores.</p></div>
+<p>The datapath only adds an <em>immediate</em> to RA for an address, so <code>STR R3, [R4, R5]</code> is impossible: use <code>ADD R4, R4, R5</code> then <code>STR R3, [R4, #0]</code>.</p>
+
+<h4>Control logic</h4>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Hard-wired (FSM)</th><th>Microprogrammed</th></tr>
+<tr><td>How</td><td>Mealy FSM; state ≈ step counter 1–5, stalled by memory; inputs IR, ALU flags, external</td><td>control signals of each cycle stored as a microinstruction (control word) in control memory, sequenced by a μPC</td></tr>
+<tr><td>Pros</td><td>fast</td><td>flexible; complex CISC instructions with variable cycle counts</td></tr>
+<tr><td>Cons</td><td>rigid</td><td>slower; microcode can be a security risk</td></tr>
+</table></div>
+<p><strong>CISC three-bus organisation:</strong> shared buses with tri-state outputs (two drivers = <strong>bus contention</strong>) and temporary registers, so memory operands are possible. <code>XOR X[R7], R9</code> needs 7 steps (fetch, decode, fetch offset X, Temp2 ← Temp1 + R7, read memory, XOR with R9, write memory) — a variable step count ⇒ microprogrammed control.</p>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">What does each of RZ, RM, RY hold?</span><span class="rev"></span></summary><div class="ans"><p>RZ: ALU output (result or address). RM: data to store. RY: value to write back (from RZ, memory, or a return address).</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">What does MuxMA choose between, and why?</span><span class="rev"></span></summary><div class="ans"><p>PC (fetch) or RZ (data address): instructions and data share one memory.</p></div></details>
+<details class="q easy"><summary><span class="qid">E3</span><span class="qt">One advantage each of hard-wired and microprogrammed control.</span><span class="rev"></span></summary><div class="ans"><p>Hard-wired: speed. Microprogrammed: flexibility, complex variable-length instructions.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">Write the five-step RTN for SUB R1, R2, #5.</span><span class="rev"></span></summary><div class="ans"><pre>1  MEM ADDR ← PC, read, IR ← MEM DATA, PC ← PC + 4
+2  decode; RA ← R2
+3  RZ ← RA − 5          (MuxB selects the immediate)
+4  RY ← RZ
+5  R1 ← RY</pre></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">RTN for LDR R7, [R1, #−8]. Where can the CPU stall?</span><span class="rev"></span></summary><div class="ans"><pre>1  fetch, IR ← MEM DATA, PC ← PC + 4
+2  decode; RA ← R1
+3  RZ ← RA − 8
+4  MEM ADDR ← RZ, read, RY ← MEM DATA
+5  R7 ← RY</pre><p>Steps 1 and 4 may stall waiting for memory.</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Why does XOR X[R7], R9 force microprogrammed control?</span><span class="rev"></span></summary><div class="ans"><p>It needs 7 steps (extra word fetch, address computation, memory read, ALU, memory write) instead of a fixed 5; variable-length sequences are naturally microcode routines.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">Register file with 16 × 32-bit registers and 2 read ports: what decoder and muxes?</span><span class="rev"></span></summary><div class="ans"><p>A 4-to-16 decoder (ANDed with write enable) for writes, and two 32-bit 16:1 multiplexers for the read ports, each with a 4-bit select from the IR.</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">Trace BEQ R2, R3, LOC with R2 = R3. Why is the target computed even when not taken?</span><span class="rev"></span></summary><div class="ans"><p>1 fetch; 2 decode, RA ← R2, RB ← R3; 3 RZ ← RA − RB, Z = 1 → PC write enable asserted, PC ← PC + offset; 4–5 idle. The target adder works in parallel at no extra cost; the zero flag only gates the PC write.</p></div></details>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="topic" id="s4" data-short="Pipelining &amp; hazards">
+<h2><span class="num">4</span>Pipelining &amp; hazards</h2>
+<div class="lecref">Lecture 3</div>
+<p class="lead">Pipelining overlaps instructions like an assembly line: ideally one finishes every cycle (CPI → 1). Data dependencies and branches break the ideal; stalls, forwarding and compiler reordering repair it.</p>
+<h3>Learn</h3>
+<p><strong>Laundry analogy:</strong> wash → dry → fold. While load 1 dries, load 2 washes. Each load still takes three steps (<strong>latency</strong> unchanged) but one finishes every step once the pipe is full (<strong>throughput</strong> up). The 5-stage pipeline (F, D, E, M, W) passes each instruction's info in <strong>interstage buffers</strong> B1–B4 instead of a single IR; each stage has its own control plus global hazard control.</p>
+<div class="formula">T<sub>clk</sub> = max(stage delays) + t<sub>pipeline reg</sub><br>T<sub>pipelined</sub> = (k + n − 1) · T<sub>clk</sub> &nbsp;&nbsp;&nbsp; T<sub>non-pipelined</sub> = n · Σ stage delays &nbsp;&nbsp;(k stages, n instructions)</div>
+<div class="example"><div class="ex-h"><b>Worked example</b>Practice Set 1, Q8 — stages 50, 15, 30, 60, 30 ns; registers 40 ns; 35 instructions</div><div class="ex-b">
+<ol class="steps"><li>T<sub>clk</sub> = 60 + 40 = 100 ns → f<sub>max</sub> = <strong>10 MHz</strong> (the posted solution says 100 MHz — a slip).</li>
+<li>Pipelined: (5 + 35 − 1) × 100 ns = <strong>3.9 μs</strong>.</li>
+<li>Not pipelined: 185 ns per instruction (≈ 5.41 MHz) → 35 × 185 = <strong>6.475 μs</strong>.</li>
+<li>Speed-up = 6.475 / 3.9 ≈ <strong>1.66×</strong>.</li></ol></div></div>
+
+<h4>Hazards, demonstrated</h4>
+<div class="widget" id="w-pipe">
+  <div class="w-h"><span class="wt">Interactive</span><span class="wd">Pick a scenario to see stalls, forwarding and branch flushes cycle by cycle.</span></div>
+  <div class="w-b">
+    <div class="seg" id="pipe-seg" style="margin-bottom:12px;flex-wrap:wrap"></div>
+    <div class="pipe" id="pipe-grid"></div>
+    <p class="out" id="pipe-note" style="margin:0"></p>
+  </div>
+</div>
+<p><strong>Detection:</strong> in cycle 3 the control compares the destination register id in the Execute stage's buffer with the source ids of the instruction in Decode; a match triggers a stall or a forward.</p>
+<ol>
+<li><strong>Stall</strong> — hold the consumer in Decode (freeze B1) and inject implicit NOPs; idle slots are <strong>bubbles</strong>.</li>
+<li><strong>Forwarding</strong> — muxes at the ALU inputs take the result straight from RZ/RY of an older instruction.</li>
+<li><strong>Compiler</strong> — insert explicit NOPs (3 between dependent instructions without forwarding) or, better, move independent instructions into those slots.</li>
+</ol>
+<div class="tbl-wrap"><table>
+<tr><th>Branch situation</th><th>Penalty</th></tr>
+<tr><td>Target computed by an extra adder in Decode (unconditional)</td><td>1 cycle</td></tr>
+<tr><td>Conditional: ALU compares in Execute</td><td>2 cycles</td></tr>
+<tr><td>Compiler fills the branch delay slot with an independent instruction that runs anyway</td><td>one fewer</td></tr>
+</table></div>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Define latency and throughput.</span><span class="rev"></span></summary><div class="ans"><p>Latency: time for one instruction start-to-finish (or to fill the pipe). Throughput: instructions completed per unit time.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Why four interstage buffers for five stages?</span><span class="rev"></span></summary><div class="ans"><p>They sit on the boundaries between stages: five stages have four boundaries.</p></div></details>
+<details class="q easy"><summary><span class="qid">E3</span><span class="qt">Why does a branch cause a hazard?</span><span class="rev"></span></summary><div class="ans"><p>PC + 4 is fetched before the CPU knows whether/where the branch goes; if taken, those instructions are flushed.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">Stages 40, 20, 35, 70, 25 ns; registers 10 ns. f<sub>max</sub>, time for 100 instructions, speed-up?</span><span class="rev"></span></summary><div class="ans"><p>T = 80 ns → 12.5 MHz. Pipelined (5 + 99) × 80 = 8.32 μs. Non-pipelined 190 × 100 = 19.0 μs. Speed-up ≈ 2.28×.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">List every dependency: LDR R1,[R0] / ADD R2,R1,R3 / SUB R4,R2,R1 / STR R4,[R0,#4].</span><span class="rev"></span></summary><div class="ans"><p>1→2 on R1 (load-use: ≥1 stall even with forwarding), 1→3 on R1, 2→3 on R2, 3→4 on R4.</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Without forwarding, how many NOPs between ADD R2,R3,R7 and SUB R9,R2,R8?</span><span class="rev"></span></summary><div class="ans"><p>Three: ADD writes R2 in cycle 5, so SUB may decode no earlier than cycle 6 instead of 3.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">Reorder to remove stalls (forwarding, 1-cycle load-use): LDR R1,[R0]; ADD R2,R1,R1; LDR R3,[R0,#4]; ADD R4,R3,R3.</span><span class="rev"></span></summary><div class="ans"><pre>LDR R1, [R0]
+LDR R3, [R0, #4]
+ADD R2, R1, R1
+ADD R4, R3, R3</pre><p>Each load now has an independent instruction before its use.</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">1000 instructions: 20% taken branches (2-cycle penalty), 10% load-use (1 cycle). Cycles and CPI?</span><span class="rev"></span></summary><div class="ans"><p>1004 + 400 + 100 = 1504 cycles; CPI ≈ 1.5.</p></div></details>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="topic" id="s5" data-short="ARM ISA">
+<h2><span class="num">5</span>ARM ISA: registers, addressing modes, instructions</h2>
+<div class="lecref">Lecture 4 · ARMv7-A on the Cortex-A9 (DE1-SoC)</div>
+<p class="lead">An ISA is the contract between software and hardware — instructions, registers, memory model — not the implementation. ARMv7-A: 32-bit words and registers, fixed 32-bit instructions, load/store, little endian, aligned accesses.</p>
+<h3>Learn</h3>
+<div class="two">
+<div><h4 style="margin-top:4px">Registers</h4>
+<p>R0–R12 general purpose; <strong>R13 = SP</strong>, <strong>R14 = LR</strong>, <strong>R15 = PC</strong>. The <strong>CPSR</strong> holds the flags and control bits (mode, interrupt disable).</p></div>
+<div><table><tr><th>Flag</th><th>Set when</th></tr>
+<tr><td><b>N</b></td><td>result MSB = 1</td></tr><tr><td><b>Z</b></td><td>result = 0</td></tr>
+<tr><td><b>C</b></td><td>carry out (subtract: no borrow)</td></tr><tr><td><b>V</b></td><td>signed overflow</td></tr></table></div></div>
+
+<h4>Load/store addressing modes</h4>
+<div class="tbl-wrap"><table>
+<tr><th>Mode</th><th>Syntax</th><th>Effective address</th><th>Rn after</th></tr>
+<tr><td>Offset</td><td class="m">LDR R0, [R1, #4]</td><td>R1 + 4</td><td>unchanged</td></tr>
+<tr><td>Pre-indexed</td><td class="m">LDR R0, [R1, #4]!</td><td>R1 + 4</td><td>R1 + 4</td></tr>
+<tr><td>Post-indexed</td><td class="m">LDR R0, [R1], #4</td><td>R1</td><td>R1 + 4</td></tr>
+<tr><td>Index register</td><td class="m">LDR R0, [R1, R2]</td><td>R1 + R2</td><td>unchanged</td></tr>
+<tr><td>Scaled index</td><td class="m">LDR R0, [R1, R2, LSL #2]</td><td>R1 + 4·R2</td><td>unchanged</td></tr>
+<tr><td>PC-relative</td><td class="m">LDR R1, ITEM</td><td>PC + 8 + offset</td><td>—</td></tr>
+</table></div>
+<div class="callout tip"><span class="lbl">Why PC + 8?</span><p>By the time an instruction executes, the CPU has already fetched two instructions ahead, so the PC reads as the current address + 8.</p></div>
+<p><strong>Shifts:</strong> LSL k = ×2ᵏ (zeros in); LSR = unsigned ÷; ASR copies the sign bit (signed ÷); ROR rotates. <strong>Byte/half loads:</strong> LDRB/LDRH zero-extend, LDRSB/LDRSH sign-extend; STRB/STRH store the low part.</p>
+<p><strong>Load/store multiple:</strong> <code>LDM</code>/<code>STM</code> + IA, IB, DA, DB; <code>!</code> writes back. The lowest register always takes the lowest address. R3 = 1000, <code>LDMIA R3!, {R4, R6-R8, R10}</code> → R4 ← [1000], R6 ← [1004], R7 ← [1008], R8 ← [1012], R10 ← [1016]; R3 = 1020.</p>
+
+<h4>Operand2 and the barrel shifter</h4>
+<ol><li><strong>Immediate:</strong> an 8-bit value rotated right by an <em>even</em> amount (4-bit field × 2).</li>
+<li>A register shifted by a 5-bit constant: <code>R2, LSL #3</code>.</li>
+<li>A register shifted by another register's bottom byte: <code>R2, LSL R3</code>.</li></ol>
+<p>The barrel shifter does any shift in one cycle. A constant is encodable if its 1-bits fit in an 8-bit window that can be rotated into place by an even amount. Otherwise use <code>LDR Rd, =value</code> (literal pool) or <code>MOV</code> + <code>MOVT</code>.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Group</th><th>Instructions</th><th>Notes</th></tr>
+<tr><td>Move</td><td class="m">MOV, MVN, MOVT</td><td>MVN = NOT; MOVT sets the top 16 bits</td></tr>
+<tr><td>Arithmetic</td><td class="m">ADD ADC SUB SBC RSB MUL MLA</td><td>MLA Rd, Rm, Rs, Ra: Rd ← Rm·Rs + Ra</td></tr>
+<tr><td>Logic</td><td class="m">AND ORR EOR BIC</td><td>BIC: Rd ← Rn AND NOT Op2</td></tr>
+<tr><td>Test / compare</td><td class="m">TST TEQ CMP CMN</td><td>flags only, no result</td></tr>
+</table></div>
+<p>Data-processing instructions update flags only with an <strong>S</strong> suffix (<code>ADDS</code>); TST/TEQ/CMP/CMN always do.</p>
+<div class="callout key"><span class="lbl">Bit idioms (the I/O labs live on these)</span>
+<p><code>ORR R1,R1,#(1&lt;&lt;k)</code> set · <code>BIC R1,R1,#(1&lt;&lt;k)</code> clear · <code>TST R1,#(1&lt;&lt;k)</code> + BEQ/BNE test · <code>EOR R1,R1,#(1&lt;&lt;k)</code> toggle</p></div>
+<p><strong>2-D arrays</strong> (R × C, 4-byte elements): row-major address = base + 4(i·C + j); column-major = base + 4(j·R + i). In the lecture's 25 × 25 column-major matrix, row neighbours are 100 bytes apart — post-index by #100 walks a row.</p>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">LDRB vs LDRSB?</span><span class="rev"></span></summary><div class="ans"><p>Both load a byte; LDRB zero-extends, LDRSB sign-extends.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Does ADD R1, R2, R3 change flags? CMP R1, R2?</span><span class="rev"></span></summary><div class="ans"><p>ADD: no (needs ADDS). CMP: always.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">R1 = 0x1000, R2 = 3. EA and final R1 for (a) [R1,#4] (b) [R1,#4]! (c) [R1],#4 (d) [R1,R2,LSL #2].</span><span class="rev"></span></summary><div class="ans"><p>(a) 0x1004, R1 = 0x1000. (b) 0x1004, R1 = 0x1004. (c) 0x1000, R1 = 0x1004. (d) 0x100C, R1 = 0x1000.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">Valid MOV immediates? 0xFF, 0x104, 0x101, 0xFF000000, 0xF000000F, 0x1FE, 0x3FC</span><span class="rev"></span></summary><div class="ans"><p>Valid: 0xFF, 0x104 (0x41 ROR 30), 0xFF000000 (0xFF ROR 8), 0xF000000F (0xFF ROR 4), 0x3FC (0xFF ROR 30). Invalid: 0x101 (spans 9 bits), 0x1FE (needs an odd rotation).</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">PS1 Q1: from R1 = 0xABCD4613, R2 = 0xD706208F, SP = 0x0A1A9561 — (a) ADD R1,R2,R1 (b) PUSH {R2,R3-R5} (c) EOR R1,R2,#13.</span><span class="rev"></span></summary><div class="ans"><p>(a) 0xD706208F + 0xABCD4613 = 0x1_82D366A2 → <strong>R1 = 0x82D366A2</strong> (no flags without S).<br>(b) four registers → SP − 16 = <strong>0x0A1A9551</strong> (SP was misaligned to begin with).<br>(c) F ⊕ D = 2 → <strong>R1 = 0xD7062082</strong>.</p></div></details>
+<details class="q med"><summary><span class="qid">M4</span><span class="qt">PS1 Q3: GPIO_DIR = 0xC965F718, IN = +4, OUT = +8 (DIR 1 = output). (a) GPIO4 output driving 0 (b) GPIO13 input (c) GPIO21 → R2 as 0/1.</span><span class="rev"></span></summary><div class="ans"><pre><span class="c">; (a)</span>
+LDR  R0, =0xC965F718
+LDR  R1, [R0]
+ORR  R1, R1, #0x10      <span class="c">; bit 4 = output</span>
+STR  R1, [R0]
+LDR  R1, [R0, #8]
+BIC  R1, R1, #0x10      <span class="c">; drive low</span>
+STR  R1, [R0, #8]
+<span class="c">; (b)</span>
+LDR  R0, =0xC965F718
+LDR  R1, [R0]
+BIC  R1, R1, #0x2000    <span class="c">; bit 13 = input</span>
+STR  R1, [R0]
+<span class="c">; (c)</span>
+LDR  R0, =0xC965F718
+LDR  R1, [R0, #4]
+LSR  R2, R1, #21
+AND  R2, R2, #1</pre><p>(The posted solution's <code>AND R1, R1, #-8</code> clears bits 0–2, not bit 4.)</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">25 × 25 word matrix, column-major at M. Address of M(3,2)? Loop to sum row 3 into R0.</span><span class="rev"></span></summary><div class="ans"><p>M + 4(2·25 + 3) = M + 212.</p><pre>        LDR  R1, =M
+        ADD  R1, R1, #12        <span class="c">; &amp;M(3,0)</span>
+        MOV  R0, #0
+        MOV  R2, #25
+LOOP:   LDR  R3, [R1], #100
+        ADD  R0, R0, R3
+        SUBS R2, R2, #1
+        BNE  LOOP</pre></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">Load 0x12345678 into R0 two ways; why is MOV R0,#0x12345678 rejected?</span><span class="rev"></span></summary><div class="ans"><p><code>LDR R0, =0x12345678</code> (literal pool, PC-relative load) or <code>MOV R0, #0x5678</code> + <code>MOVT R0, #0x1234</code>. MOV can't encode it: the 1-bits don't fit an evenly rotated 8-bit value.</p></div></details>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="topic" id="s6" data-short="Control flow &amp; the stack">
+<h2><span class="num">6</span>Control flow, subroutines, the stack &amp; AAPCS</h2>
+<div class="lecref">Lecture 5</div>
+<p class="lead">Every high-level construct is a flag-setting compare plus a conditional branch. Functions use BL / BX LR; the stack keeps what must survive a call; AAPCS fixes who saves which register.</p>
+<h3>Learn</h3>
+<p><strong>Branches:</strong> <code>B{cond} LABEL</code>. The 24-bit offset is sign-extended and shifted left 2 (word targets, ≈ ±32 MiB, relative to PC + 8). Failed condition → fall through.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Code</th><th>Meaning</th><th>Flags</th><th>Code</th><th>Meaning</th><th>Flags</th></tr>
+<tr><td>EQ</td><td>equal</td><td>Z=1</td><td>NE</td><td>not equal</td><td>Z=0</td></tr>
+<tr><td>GE</td><td>≥ signed</td><td>N=V</td><td>LT</td><td>&lt; signed</td><td>N≠V</td></tr>
+<tr><td>GT</td><td>&gt; signed</td><td>Z=0 ∧ N=V</td><td>LE</td><td>≤ signed</td><td>Z=1 ∨ N≠V</td></tr>
+<tr><td>HS/CS</td><td>≥ unsigned</td><td>C=1</td><td>LO/CC</td><td>&lt; unsigned</td><td>C=0</td></tr>
+<tr><td>HI</td><td>&gt; unsigned</td><td>C=1 ∧ Z=0</td><td>LS</td><td>≤ unsigned</td><td>C=0 ∨ Z=1</td></tr>
+<tr><td>MI / PL</td><td>neg / non-neg</td><td>N</td><td>VS / VC</td><td>overflow / not</td><td>V</td></tr>
+</table></div>
+<p><strong>Conditional execution:</strong> any data-processing instruction can carry a condition (<code>ADDEQ</code>) — no pipeline flush, good for a few instructions.</p>
+<div class="two">
+<pre><span class="c">; for (i=0; i&lt;6; i++) c += 12;</span>
+        MOV  R2, #0
+TOP:    CMP  R2, #6
+        <span class="k">BGE</span>  DONE       <span class="c">; exit = opposite</span>
+        ADD  R1, R1, #12
+        ADD  R2, R2, #1
+        B    TOP
+DONE:</pre>
+<pre><span class="c">; while (cnt &gt; 50) cnt -= 5;</span>
+TOP2:   CMP  R2, #50
+        BLE  DONE2
+        SUB  R2, R2, #5
+        B    TOP2
+DONE2:
+<span class="c">; do { cnt += 5; } while (cnt &lt; 50);</span>
+TOP3:   ADD  R2, R2, #5
+        CMP  R2, #50
+        BLT  TOP3</pre></div>
+<p>Directives (not instructions): <code>.text .global _start .word .space .end</code>. <code>LDR Rd, =value</code> is a pseudo-instruction (PC-relative literal load). In C, <code>p + 1</code> on <code>int*</code> adds 4 bytes; in assembly you scale yourself.</p>
+<div class="example"><div class="ex-h"><b>Lecture example</b>dot product of two 6-element vectors</div><div class="ex-b"><pre>        LDR  R0, =AVECTOR      <span class="c">; pointer to A</span>
+        LDR  R1, =BVECTOR      <span class="c">; pointer to B</span>
+        LDR  R2, N             <span class="c">; loop counter</span>
+        MOV  R3, #0            <span class="c">; accumulator</span>
+LOOP:   LDR  R4, [R0], #4      <span class="c">; post-index walks the arrays</span>
+        LDR  R5, [R1], #4
+        MLA  R3, R4, R5, R3    <span class="c">; R3 += R4*R5</span>
+        SUBS R2, R2, #1        <span class="c">; S sets Z for the test</span>
+        BGT  LOOP
+        STR  R3, DOTP</pre></div></div>
+
+<h4>Subroutines and the stack</h4>
+<p><code>BL f</code>: LR ← return address, PC ← f. <code>BX LR</code> returns. A nested call overwrites LR, so any non-leaf function saves LR first. ARM's stack is <strong>full descending</strong>: SP points at the last item, growth toward lower addresses.</p>
+<figure>
+<svg viewBox="0 0 760 300" role="img" aria-label="Stack before and after PUSH R0, R1, LR">
+<g font-family="var(--sans)" font-size="13">
+<text class="svg-ink" x="210" y="22" text-anchor="middle" font-weight="700">Before (SP = 0x1000)</text>
+<text class="svg-ink" x="550" y="22" text-anchor="middle" font-weight="700">After PUSH {R0, R1, LR}</text>
+<g stroke="#b8b0a2" stroke-width="1.2">
+<rect x="120" y="36" width="180" height="40" fill="none"/><rect x="120" y="76" width="180" height="40" fill="none"/><rect x="120" y="116" width="180" height="40" fill="none"/><rect x="120" y="156" width="180" height="40" fill="none"/><rect x="120" y="196" width="180" height="40" fill="none"/>
+<rect x="460" y="36" width="180" height="40" fill="none"/><rect x="460" y="76" width="180" height="40" fill="var(--accent-soft)" stroke="var(--accent)"/><rect x="460" y="116" width="180" height="40" fill="var(--accent-soft)" stroke="var(--accent)"/><rect x="460" y="156" width="180" height="40" fill="var(--accent-soft)" stroke="var(--accent)"/><rect x="460" y="196" width="180" height="40" fill="none"/>
+</g>
+<g class="svg-ink2" font-family="var(--mono)" font-size="12" text-anchor="end">
+<text x="110" y="60">0x0FF0</text><text x="110" y="100">0x0FF4</text><text x="110" y="140">0x0FF8</text><text x="110" y="180">0x0FFC</text><text x="110" y="220">0x1000</text>
+<text x="450" y="60">0x0FF0</text><text x="450" y="100">0x0FF4</text><text x="450" y="140">0x0FF8</text><text x="450" y="180">0x0FFC</text><text x="450" y="220">0x1000</text></g>
+<g text-anchor="middle"><text class="svg-ink2" x="210" y="60">free</text><text class="svg-ink2" x="210" y="100">free</text><text class="svg-ink2" x="210" y="140">free</text><text class="svg-ink2" x="210" y="180">free</text><text class="svg-ink" x="210" y="220">older data (top)</text>
+<text class="svg-ink2" x="550" y="60">free</text><text class="svg-ink" x="550" y="100" font-weight="700">R0</text><text class="svg-ink" x="550" y="140" font-weight="700">R1</text><text class="svg-ink" x="550" y="180" font-weight="700">LR</text><text class="svg-ink" x="550" y="220">older data</text></g>
+<path class="svg-line" d="M352 216H306" stroke-width="1.5" marker-end="url(#dpa)"/><text class="svg-ink" x="358" y="221" font-weight="700">SP</text>
+<path class="svg-line" d="M692 96H646" stroke-width="1.5" marker-end="url(#dpa)"/><text class="svg-ink" x="698" y="101" font-weight="700">SP</text>
+<text class="svg-ink2" x="380" y="272" text-anchor="middle" font-size="12">Lower addresses at the top · SP drops by 4 per register · lowest-numbered register at the lowest address</text>
+</g></svg>
+<figcaption>PUSH {R0, R1, LR} = STMDB SP!, {R0, R1, LR}</figcaption></figure>
+<div class="tbl-wrap"><table>
+<tr><th>Operation</th><th>One register</th><th>Several</th></tr>
+<tr><td>Push</td><td class="m">STR Rj, [SP, #-4]!</td><td class="m">PUSH {..} = STMDB SP!, {..}</td></tr>
+<tr><td>Pop</td><td class="m">LDR Rj, [SP], #4</td><td class="m">POP {..} = LDMIA SP!, {..}</td></tr>
+<tr><td>Peek item i</td><td class="m">LDR Rj, [SP, #4*i]</td><td>—</td></tr></table></div>
+<div class="tbl-wrap"><table>
+<tr><th>AAPCS registers</th><th>Role</th><th>Saved by</th></tr>
+<tr><td>R0–R3</td><td>arguments; R0 (R1) return value</td><td>caller, if still needed</td></tr>
+<tr><td>R4–R11</td><td>locals</td><td><strong>callee</strong> (push in prologue, pop in epilogue)</td></tr>
+<tr><td>R12</td><td>scratch</td><td>nobody</td></tr>
+<tr><td>SP / LR / PC</td><td>stack, return address, PC</td><td>LR saved by any non-leaf</td></tr></table></div>
+<p>Shape: <code>PUSH {R4-R11, LR}</code> → body (args R0–R3, result in R0) → <code>POP {R4-R11, PC}</code> (popping into PC returns). Parameters go by value (N) or by reference (array address); extras go on the stack. A <strong>frame pointer</strong> (R11) gives fixed offsets [FP, #+k] params / [FP, #−k] locals while SP moves.</p>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Why must a non-leaf function save LR?</span><span class="rev"></span></summary><div class="ans"><p>Its own BL overwrites LR, losing its return address.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">After CMP R0, R1: branch for unsigned R0 &gt; R1? Signed?</span><span class="rev"></span></summary><div class="ans"><p>BHI (unsigned), BGT (signed).</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">PS1 Q4: Z=1,C=0,N=1,V=0, R1 = 0xFFFFFFF2. ADD R1,R1,#-14 / BEQ MYJMP / … MYJMP: ADD R1,R1,#15. Taken? Final R1?</span><span class="rev"></span></summary><div class="ans"><p>ADD has no S → flags unchanged; R1 = −28 = 0xFFFFFFE4. Z = 1 → <strong>taken</strong>. R1 = −13 = <strong>0xFFFFFFF3</strong>.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">Branch-free: if (x &gt; y) max = x; else max = y; (signed, R0, R1 → R2)</span><span class="rev"></span></summary><div class="ans"><pre>CMP   R0, R1
+MOVGT R2, R0
+MOVLE R2, R1</pre></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">SP = 0x2000. PUSH {R4, R7, LR} then POP {R4}: SP after each; where is R7?</span><span class="rev"></span></summary><div class="ans"><p>After PUSH: 0x1FF4 (R4 @0x1FF4, R7 @0x1FF8, LR @0x1FFC). After POP: 0x1FF8; R7 is now the top item.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">PS1 Q6: AAPCS subroutine AVG(ptr, count) returning the integer average (count &gt; 0, non-negative values; no divide instruction on the A9).</span><span class="rev"></span></summary><div class="ans"><pre>AVG:    PUSH {R4, R5, LR}
+        MOV  R4, #0            <span class="c">; sum</span>
+        MOV  R5, R1            <span class="c">; counter</span>
+SUMLP:  LDR  R2, [R0], #4
+        ADD  R4, R4, R2
+        SUBS R5, R5, #1
+        BNE  SUMLP
+        MOV  R0, #0            <span class="c">; quotient</span>
+DIVLP:  CMP  R4, R1            <span class="c">; repeated subtraction</span>
+        BLT  DONE
+        SUB  R4, R4, R1
+        ADD  R0, R0, #1
+        B    DIVLP
+DONE:   POP  {R4, R5, PC}</pre></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">Lecture listadd: caller PUSH {R0,R1,LR}, listadd PUSH {R0-R3}. Why N at [SP,#20], ARRAY at [SP,#16]? Why is the sum at [SP,#4] after return?</span><span class="rev"></span></summary><div class="ans"><p>Caller: [SP]=ARRAY, [SP+4]=N, [SP+8]=LR. listadd pushes 16 more bytes, so ARRAY is at +16 and N at +20. It overwrites N's slot with the sum and pops its 16 bytes → that slot is [SP, #4] again.</p></div></details>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="topic" id="s7" data-short="Polling &amp; interrupts">
+<h2><span class="num">7</span>I/O software: polling &amp; interrupts</h2>
+<div class="lecref">Lecture 6</div>
+<p class="lead">The CPU reaches devices through their registers and learns they are ready either by <strong>polling</strong> a status flag or by being <strong>interrupted</strong>. Interrupts free the CPU, at the cost of save/restore overhead and latency.</p>
+<h3>Learn</h3>
+<p><strong>Memory-mapped I/O</strong> (ARM, the standard): device registers live at ordinary addresses, used with LDR/STR. <strong>Port-mapped I/O</strong>: a separate space reached by special instructions (x86 IN/OUT). Interfaces expose <strong>data, status and control</strong> registers. A GPIO pin is configured by a direction register and read/written through input/output registers.</p>
+<p>Keyboards produce a few characters per second, displays accept thousands, CPUs execute billions of instructions — hence synchronisation.</p>
+<div class="example"><div class="ex-h"><b>Lecture example</b>polled echo — KBD_STATUS bit 1 = KIN at 0x4004; DISP_STATUS bit 2 = DOUT at 0x4014</div><div class="ex-b"><pre><span class="c">; R0 = buffer, R1 = 0x4000 (keyboard), R2 = 0x4010 (display)</span>
+READ:   LDRB R3, [R1, #4]    <span class="c">; KBD_STATUS</span>
+        TST  R3, #2          <span class="c">; Z = 1 if KIN = 0</span>
+        BEQ  READ
+        LDRB R3, [R1]        <span class="c">; read char → clears KIN</span>
+        STRB R3, [R0], #1
+ECHO:   LDRB R4, [R2, #4]    <span class="c">; DISP_STATUS</span>
+        TST  R4, #4          <span class="c">; DOUT? (slide tests R3 — wrong)</span>
+        BEQ  ECHO
+        STRB R3, [R2]        <span class="c">; write char → clears DOUT</span>
+        TEQ  R3, #0x0D       <span class="c">; carriage return?</span>
+        BNE  READ</pre></div></div>
+<h4>Interrupts</h4>
+<p>The device raises IRQ; the CPU finishes instruction <em>i</em>, saves state, runs the <strong>ISR</strong>, returns to <em>i</em> + 1. An ISR can run at any moment without being called, so it must leave every register and flag as it found them.</p>
+<ol class="steps">
+<li>Program sets IE = 1 in the status register (and the device's enable bit).</li>
+<li>Device asserts IRQ; the current instruction completes.</li>
+<li>CPU saves PC + status register, <strong>clears IE</strong>, jumps to the ISR.</li>
+<li>ISR saves what it uses, <strong>acknowledges</strong> the device (access its status/data register) so the request drops, services it.</li>
+<li>Return-from-interrupt restores PC + status (IE back to 1).</li>
+</ol>
+<p><strong>Interrupt latency</strong> = request → start of service; hardware saves only the minimum to keep it short.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Multiple devices</th><th>Finding the source</th><th>Priority</th></tr>
+<tr><td>Shared line + polling</td><td>ISR reads each status register in turn</td><td>polling order</td></tr>
+<tr><td>Vectored</td><td>device sends an ID; CPU jumps via the <strong>vector table</strong> at fixed low addresses (e.g. 0x10 + 4n)</td><td>lower number = higher; reset highest</td></tr></table></div>
+<p><strong>Nesting:</strong> only higher-priority requests may interrupt an ISR; first save PC and SR on the stack and acknowledge your device, then re-enable interrupts. Simultaneous equal-priority requests → <strong>arbitration</strong>. <strong>Exceptions</strong> cover errors (divide by zero, bad op-code), debugging (trace, breakpoints) and OS software interrupts; a faulting instruction is serviced immediately (return address may need adjusting).</p>
+<div class="callout key"><span class="lbl">ARM specifics</span><p>7 modes (User, FIQ, IRQ, Supervisor, Abort, Undefined, System). IRQ → IRQ mode, fast IRQ → FIQ mode. <strong>Banked registers</strong>: in IRQ mode R13/R14 are R13_irq/R14_irq; FIQ also banks R8–R12, so a fast handler needn't save them. Because of prefetch, return to <strong>LR − 4</strong> (<code>SUBS PC, LR, #4</code>).</p></div>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Two ways an ISR differs from a subroutine.</span><span class="rev"></span></summary><div class="ans"><p>It runs at any time without a call, and must preserve all state including flags.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Why clear IE on accepting an interrupt?</span><span class="rev"></span></summary><div class="ans"><p>So the still-asserted request doesn't re-interrupt before the device is acknowledged.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">After TST R3, #2: Z and branch outcome for KBD_STATUS = 0b110? 0b101?</span><span class="rev"></span></summary><div class="ans"><p>0b110 AND 0b010 ≠ 0 → Z = 0 → BEQ not taken, char read. 0b101 AND 0b010 = 0 → Z = 1 → keep waiting.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">Samples arrive every 1 ms; interrupt overhead + ISR = 500 ns. CPU share for interrupts vs continuous polling?</span><span class="rev"></span></summary><div class="ans"><p>0.05% with interrupts (99.95% free) vs 100% busy polling. Polling wins only when events are so frequent that interrupt overhead dominates (PS1 Q5's theme).</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Vectors from 0x10, one word each: address for vector 9? Higher priority, 3 or 9?</span><span class="rev"></span></summary><div class="ans"><p>0x10 + 36 = 0x34. Vector 3.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">Priorities disk 1 &gt; timer 2 &gt; keyboard 3. In the timer ISR (nesting on), keyboard then disk request. Order?</span><span class="rev"></span></summary><div class="ans"><p>Keyboard waits; disk preempts the timer ISR immediately; timer ISR resumes and finishes; then keyboard.</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">Why LR − 4 on ARM IRQ return? Why does FIQ bank more registers?</span><span class="rev"></span></summary><div class="ans"><p>The PC has advanced past the next instruction, so LR = address of i + 2. FIQ banks R8–R12 so the handler skips push/pop → lower latency.</p></div></details>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="topic" id="s8" data-short="Buses &amp; serial I/O">
+<h2><span class="num">8</span>I/O hardware: buses, protocols, serial links</h2>
+<div class="lecref">Lecture 7</div>
+<p class="lead">A bus is shared wires with one rule: one driver at a time, any number of readers. Protocols decide when to drive (clocked or handshaked); arbiters decide who may become master.</p>
+<h3>Learn</h3>
+<div class="two"><div>
+<p><strong>Tri-state buffer:</strong> OE = 0 → output high-impedance (Z), effectively disconnected. Two enabled drivers = <strong>bus contention</strong> (undefined value, possible damage).</p>
+<p><strong>Protocol basics:</strong> address, data and control lines (R/W — usually 1 = read — size, timing). The <strong>master</strong> (usually the CPU) initiates, the <strong>slave</strong> responds.</p></div>
+<table><tr><th>X</th><th>OE</th><th>Y</th></tr><tr><td>X</td><td>0</td><td>Z</td></tr><tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1</td></tr></table></div>
+<div class="callout key"><span class="lbl">Synchronous read timing</span>
+<p>t₀ master drives address/command · <strong>t₁ − t₀ &gt; bus propagation + slave decode</strong> · slave drives data · <strong>t₂ − t₁ &gt; bus propagation + master setup</strong> · master latches at t₂.</p>
+<p>The period must suit the slowest device; a <strong>ready/response</strong> signal lets slow slaves stretch a transfer over several cycles.</p></div>
+<p><strong>Asynchronous (full handshake):</strong> Master-ready and Slave-ready interlock — raise MR, slave puts data and raises SR, master latches and drops MR, slave drops data and SR. Adapts to any speed but costs <strong>4 end-to-end delays</strong> (2 round trips) vs 1 round trip synchronous; high-speed buses are synchronous.</p>
+<p><strong>Arbitration &amp; DMA:</strong> with several masters (CPU, a DMA-capable NIC) devices raise bus requests and an <strong>arbiter</strong> grants the highest priority. As an FSM: Idle, G1, G2, G3; from Idle go to the highest pending Gi; stay while Ri holds; back to Idle when it drops.</p>
+<p><strong>Ports:</strong> parallel = several bits at once (short distance); serial = one symbol at a time, cheaper, longer distance; the interface converts. Keyboard interface: keypress loads KBD_DATA, sets KIN; CPU read clears KIN. Display interface: Ready → DOUT = 1; CPU write → DOUT = 0, New-data = 1.</p>
+<p><strong>PAM:</strong> several voltage levels per symbol — PAM-4 = 2 bits/symbol (Ethernet, newer USB).</p>
+<h4>UART (start–stop)</h4>
+<figure>
+<svg viewBox="0 0 760 170" role="img" aria-label="UART frame: idle high, start bit low, 8 data bits, stop bit high, sampled mid-bit">
+<g font-family="var(--sans)" font-size="12">
+<path d="M20 50H80V110H130V50H180V110H280V50H330V110H430V50H680" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+<g stroke="var(--rule2)" stroke-dasharray="3 4"><path d="M80 30V130"/><path d="M130 30V130"/><path d="M180 30V130"/><path d="M230 30V130"/><path d="M280 30V130"/><path d="M330 30V130"/><path d="M380 30V130"/><path d="M430 30V130"/><path d="M480 30V130"/><path d="M530 30V130"/><path d="M580 30V130"/></g>
+<g fill="var(--warn)"><circle cx="105" cy="110" r="4"/><circle cx="155" cy="50" r="4"/><circle cx="205" cy="110" r="4"/><circle cx="255" cy="110" r="4"/><circle cx="305" cy="50" r="4"/><circle cx="355" cy="110" r="4"/><circle cx="405" cy="110" r="4"/><circle cx="455" cy="50" r="4"/><circle cx="505" cy="50" r="4"/><circle cx="555" cy="50" r="4"/></g>
+<g text-anchor="middle" class="svg-ink2"><text x="50" y="44">idle</text><text x="105" y="148">start</text><text x="155" y="148">D0</text><text x="205" y="148">D1</text><text x="255" y="148">D2</text><text x="305" y="148">D3</text><text x="355" y="148">D4</text><text x="405" y="148">D5</text><text x="455" y="148">D6</text><text x="505" y="148">D7</text><text x="555" y="148">stop</text><text x="630" y="44">idle</text></g>
+<text class="svg-ink2" x="20" y="18">● = receiver sample point (count 8 of its ×16 clock, then every 16 counts)</text>
+</g></svg>
+<figcaption>Line idles at 1; the falling edge of the start bit resets the receiver's mod-16 counter. Data is sent LSB first; this frame carries 0b11001001.</figcaption></figure>
+<p>The receiver clock runs at ≈ 16× the bit rate; at count 8 it checks the line is still 0 (a real start bit), then samples each bit every 16 counts — mid-bit, for maximum margin against clock mismatch. Optional RTS/CTS handshakes. Very fast links use <strong>synchronous</strong> serial: known codes let the receiver recover the transmitter's clock.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Standard</th><th>Key facts</th></tr>
+<tr><td>USB</td><td>1: 12 Mb/s · 2: 480 Mb/s · 3.x Gen 1: 5 Gb/s · Gen 2: 10 Gb/s. Tree of point-to-point links and hubs; host polls devices; plug-and-play; high speed uses <strong>differential</strong> signalling (common noise cancels). A root port's bandwidth is shared below it.</td></tr>
+<tr><td>PCI</td><td>Motherboard (chipset) bus, memory-mapped devices; pioneered plug-and-play: each card's ROM is read at boot, addresses assigned, driver loaded.</td></tr>
+<tr><td>PCIe</td><td>Point-to-point links through switches; root complex in the CPU, devices = endpoints. Lane = one differential pair per direction; ×1…×16. PCIe 1.0 2.5 GT/s/lane, PCIe 5 32 GT/s.</td></tr></table></div>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Sync vs async bus: one advantage each.</span><span class="rev"></span></summary><div class="ans"><p>Sync: one round trip, fast. Async: adapts automatically to each device's speed.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Why sample UART bits mid-bit?</span><span class="rev"></span></summary><div class="ans"><p>Unsynchronised clocks: the middle gives most margin against drift and slow edges.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">Propagation 10 ns, decode 5 ns, setup 2 ns. Minimum bus cycle and max clock?</span><span class="rev"></span></summary><div class="ans"><p>15 + 12 = 27 ns → ≈ 37 MHz.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">UART 8N1 at 9600 bit/s: bytes/s? Receiver clock?</span><span class="rev"></span></summary><div class="ans"><p>10 bits/byte → 960 B/s. ≈ 153.6 kHz (16×).</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Four devices on one 5 Gb/s USB root port, all busy: best case each?</span><span class="rev"></span></summary><div class="ans"><p>1.25 Gb/s (less after overhead).</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">List the four signal changes of an async input handshake and why each costs an end-to-end delay.</span><span class="rev"></span></summary><div class="ans"><p>MR↑ (after address settles) → slave sees it, drives data, SR↑ → master latches, MR↓ → slave removes data, SR↓. Each change must cross the bus and be seen before the next one starts.</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">PCIe 5.0 ×16 raw rate per direction?</span><span class="rev"></span></summary><div class="ans"><p>32 GT/s × 16 = 512 GT/s (one bit per lane per transfer, before encoding).</p></div></details>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="topic" id="s9" data-short="Memory technology">
+<h2><span class="num">9</span>Memory technology: SRAM, DRAM, ROM, flash, DMA</h2>
+<div class="lecref">Lecture 8</div>
+<p class="lead">SRAM is fast and costly (6 transistors/bit); DRAM is dense and cheap (1 transistor + 1 capacitor) but must be refreshed. Large memories are built from small chips by going wider (more bits per address) and deeper (decoder on the chip selects).</p>
+<h3>Learn</h3>
+<p><strong>A × B memory</strong> = A addresses of B bits (256 × 8b). "4 Gib" alone doesn't give the organisation. <strong>Access time</strong>: start → end of one transfer. <strong>Cycle time</strong>: minimum gap between starts. <strong>Signals:</strong> R/W̅ (1 = read), CS (ignored unless asserted), address A<sub>n−1</sub>…A₀, data D (bidirectional if writable). RAM: read/write, uniform access time. ROM: read in normal use.</p>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>SRAM</th><th>DRAM</th></tr>
+<tr><td>Cell</td><td>6T: two cross-coupled inverters (latch) + 2 access transistors</td><td>1 transistor + 1 capacitor (≈ 1/6 the area)</td></tr>
+<tr><td>Speed / density</td><td>fastest, low density, expensive</td><td>slower, dense, cheap</td></tr>
+<tr><td>Retention</td><td>volatile; no refresh</td><td>volatile; capacitor leaks → periodic refresh of every row</td></tr>
+<tr><td>Use</td><td>caches</td><td>main memory (DDR SDRAM)</td></tr></table></div>
+<p><strong>DRAM operation:</strong> a <strong>sense amplifier</strong> drives the bit line to a full 0/1; reading drains the capacitor, so a read rewrites (refreshes) the whole row. Multiplexed address: <strong>RAS</strong> latches the row, then <strong>CAS</strong> the column. <strong>Fast page mode</strong>: the open row stays latched; consecutive columns need only new CAS strobes. <strong>SDRAM</strong>: clocked, on-chip controller (refresh invisible), bursts consecutive words after one setup. <strong>Latency</strong> = time to the first word; <strong>bandwidth</strong> = bytes/s during the burst. <strong>DDR</strong> transfers on both clock edges.</p>
+
+<h4>Building larger memories</h4>
+<ul><li><strong>Wider:</strong> chips side by side share address and CS. Chips per bank = wanted width ÷ chip width.</li>
+<li><strong>Deeper:</strong> banks = wanted depth ÷ chip depth. Low address bits to every chip; high bits to a decoder driving each bank's CS.</li>
+<li><strong>1-D:</strong> one decoder (simple, low power, slow with many banks). <strong>2-D:</strong> row decoder + column decoder; each bank's CS = row line AND column line (smaller, faster decoders; more wiring and dynamic power).</li></ul>
+<figure>
+<svg viewBox="0 0 760 360" role="img" aria-label="2-D organisation of a 32 by 8 byte memory from sixteen 8 by 2 byte chips">
+<defs><marker id="m2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker></defs>
+<g font-family="var(--sans)" font-size="12">
+<rect x="250" y="14" width="160" height="40" rx="8" fill="var(--idx)" stroke="var(--ink3)"/><text class="svg-ink" x="330" y="38" text-anchor="middle" font-weight="700">Column decoder (A4)</text>
+<rect x="16" y="138" width="116" height="56" rx="8" fill="var(--idx)" stroke="var(--ink3)"/><text class="svg-ink" x="74" y="162" text-anchor="middle" font-weight="700">Row decoder</text><text class="svg-ink" x="74" y="179" text-anchor="middle" font-weight="700">(A3)</text>
+<g stroke="var(--accent2)" stroke-width="1.6" fill="none"><path d="M290 54V70H170V330"/><path d="M370 54V70H470V330"/><path d="M132 150H146V100H740"/><path d="M132 182H146V232H740"/></g>
+<g class="svg-ink2" font-size="11.5"><text x="176" y="84">col 0</text><text x="476" y="84">col 1</text><text x="690" y="94">row 0</text><text x="690" y="226">row 1</text></g>
+<g>
+<rect x="208" y="118" width="232" height="84" rx="8" fill="none" stroke="var(--rule2)" stroke-width="1.4"/>
+<rect x="508" y="118" width="232" height="84" rx="8" fill="none" stroke="var(--rule2)" stroke-width="1.4"/>
+<rect x="208" y="250" width="232" height="84" rx="8" fill="none" stroke="var(--rule2)" stroke-width="1.4"/>
+<rect x="508" y="250" width="232" height="84" rx="8" fill="none" stroke="var(--rule2)" stroke-width="1.4"/>
+</g>
+<g fill="var(--tag)" stroke="var(--ink3)">
+<rect x="246" y="140" width="40" height="48" rx="4"/><rect x="292" y="140" width="40" height="48" rx="4"/><rect x="338" y="140" width="40" height="48" rx="4"/><rect x="384" y="140" width="40" height="48" rx="4"/>
+<rect x="546" y="140" width="40" height="48" rx="4"/><rect x="592" y="140" width="40" height="48" rx="4"/><rect x="638" y="140" width="40" height="48" rx="4"/><rect x="684" y="140" width="40" height="48" rx="4"/>
+<rect x="246" y="272" width="40" height="48" rx="4"/><rect x="292" y="272" width="40" height="48" rx="4"/><rect x="338" y="272" width="40" height="48" rx="4"/><rect x="384" y="272" width="40" height="48" rx="4"/>
+<rect x="546" y="272" width="40" height="48" rx="4"/><rect x="592" y="272" width="40" height="48" rx="4"/><rect x="638" y="272" width="40" height="48" rx="4"/><rect x="684" y="272" width="40" height="48" rx="4"/>
+</g>
+<g class="svg-ink" font-size="10.5" text-anchor="middle">
+<text x="266" y="168">8×2B</text><text x="312" y="168">8×2B</text><text x="358" y="168">8×2B</text><text x="404" y="168">8×2B</text>
+<text x="566" y="168">8×2B</text><text x="612" y="168">8×2B</text><text x="658" y="168">8×2B</text><text x="704" y="168">8×2B</text>
+<text x="266" y="300">8×2B</text><text x="312" y="300">8×2B</text><text x="358" y="300">8×2B</text><text x="404" y="300">8×2B</text>
+<text x="566" y="300">8×2B</text><text x="612" y="300">8×2B</text><text x="658" y="300">8×2B</text><text x="704" y="300">8×2B</text></g>
+<g fill="var(--accent2-soft)" stroke="var(--accent2)"><rect x="180" y="148" width="22" height="22" rx="4"/><rect x="480" y="148" width="22" height="22" rx="4"/><rect x="180" y="280" width="22" height="22" rx="4"/><rect x="480" y="280" width="22" height="22" rx="4"/></g>
+<g class="svg-ink" font-weight="700" text-anchor="middle"><text x="191" y="163">&amp;</text><text x="491" y="163">&amp;</text><text x="191" y="295">&amp;</text><text x="491" y="295">&amp;</text></g>
+<g stroke="var(--ink3)" fill="none"><path d="M191 100V148"/><path d="M491 100V148"/><path d="M191 232V280"/><path d="M491 232V280"/><path d="M202 159H244" marker-end="url(#m2a)"/><path d="M502 159H544" marker-end="url(#m2a)"/><path d="M202 291H244" marker-end="url(#m2a)"/><path d="M502 291H544" marker-end="url(#m2a)"/></g>
+<text class="svg-ink2" x="380" y="352" text-anchor="middle" font-size="11.5">Each bank = 4 chips side by side (4 × 2 B = 8 B wide). A2–A0 and R/W go to every chip; the AND gate drives the bank's CS.</text>
+</g></svg>
+<figcaption>32 × 8 B from sixteen 8 × 2 B chips, 2-D: A3 picks the row, A4 the column (PS2 Q6).</figcaption></figure>
+
+<h4>Non-volatile memory</h4>
+<div class="tbl-wrap"><table>
+<tr><th>Type</th><th>Programmed</th><th>Erasable?</th></tr>
+<tr><td>Masked ROM</td><td>at manufacture</td><td>no</td></tr><tr><td>PROM</td><td>once, blowing fuses</td><td>no</td></tr>
+<tr><td>EPROM</td><td>charge injection</td><td>UV light, whole chip</td></tr><tr><td>EEPROM</td><td>electrically</td><td>electrically, in place</td></tr>
+<tr><td>Flash</td><td>electrically</td><td>in <strong>blocks</strong> only</td></tr></table></div>
+<p>Battery-backed SRAM is also non-volatile (BIOS settings, old game cartridges). <strong>Flash:</strong> changing one cell = read block → erase block → rewrite block (why many small files are slow); limited write cycles → <strong>wear levelling</strong>.</p>
+<div class="callout key"><span class="lbl">DMA</span><p>Copying a block with loads/stores costs several instructions per word. The CPU instead writes the <strong>start address, word count and direction</strong> into a DMA controller, which becomes bus master, runs the transfer with its own address counter, and <strong>interrupts</strong> the CPU when done.</p></div>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Why does reading a DRAM cell refresh its row?</span><span class="rev"></span></summary><div class="ans"><p>Reading drains the capacitor; the sense amplifier restores full levels on every bit line of the open row.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Best memory for factory calibration data?</span><span class="rev"></span></summary><div class="ans"><p>PROM (written once) — or EEPROM/flash if recalibration is possible.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">32 × 8 B from 8 × 2 B chips: how many chips; address bits in 1-D and 2-D?</span><span class="rev"></span></summary><div class="ans"><p>4 chips/bank × 4 banks = 16. A2–A0 to all chips. 1-D: A4–A3 into a 2-to-4 decoder. 2-D: A3 row, A4 column, CS = AND (figure above). For 32 × 6 B: 3 × 4 = 12 chips.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">256K × 8 from 64K × 4 chips?</span><span class="rev"></span></summary><div class="ans"><p>2 wide × 4 deep = 8 chips; 18 address bits: A15–A0 to chips, A17–A16 into a 2-to-4 decoder.</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">2M × 8 DRAM, 16 384 cells per row: rows? row/column bits?</span><span class="rev"></span></summary><div class="ans"><p>2²⁴ bits / 2¹⁴ = 1024 rows → 10 row bits; 2048 bytes per row → 11 column bits (10 + 11 = 21 = 2M).</p></div></details>
+<details class="q med"><summary><span class="qid">M4</span><span class="qt">DDR at 800 MHz, 64-bit bus: peak bandwidth?</span><span class="rev"></span></summary><div class="ans"><p>1600 MT/s × 8 B = 12.8 GB/s.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">Flash vs hard disk, and 1-D vs 2-D organisation (PS2 Q8–9).</span><span class="rev"></span></summary><div class="ans"><p>Flash wins on weight, power, shock, read speed, random access; disks win on cost per bit and tolerate endless small rewrites. 1-D: simple, low power, small memories. 2-D: faster smaller decoders, more wiring and dynamic power.</p></div></details>
+</section>
+
+<!-- ============ 10 ============ -->
+<section class="topic" id="s10" data-short="Caches">
+<h2><span class="num">10</span>Caches</h2>
+<div class="lecref">Lecture 9 · Tutorial 9</div>
+<p class="lead">A cache is a small, fast SRAM holding copies of recently used memory blocks, managed by hardware and invisible to software. It works because programs show locality. On the exam you split addresses, trace hits and misses, and reason about write policies.</p>
+<h3>Learn</h3>
+<p><strong>Temporal locality:</strong> reused soon (loop bodies, counters, the stack). <strong>Spatial locality:</strong> neighbours used soon (arrays, sequential code). Data moves in <strong>blocks (lines)</strong>, so one miss brings neighbours too. Hit rate = hits / accesses (real caches &gt; 95%).</p>
+<div class="tbl-wrap"><table>
+<tr><th>Event</th><th>Write-through</th><th>Write-back</th></tr>
+<tr><td>Read miss</td><td>fetch block, deliver</td><td>same (write back the victim first if dirty)</td></tr>
+<tr><td>Write hit</td><td>write cache + memory</td><td>write cache only, set <strong>dirty</strong></td></tr>
+<tr><td>Write miss</td><td>write memory only</td><td>fetch block into cache, then write it (dirty)</td></tr>
+<tr><td>Eviction</td><td>nothing</td><td>write to memory only if dirty</td></tr></table></div>
+<p>A <strong>valid</strong> bit (0 at power-up) marks real data. <strong>Mappings</strong> with n blocks and k ways: sets = n / k, memory block j → set (j mod sets). Direct mapped (k = 1): cheap, conflict misses. k-way set associative: the compromise. Fully associative (1 set): all tags compared in parallel, lowest miss rate, most hardware.</p>
+<div class="formula">offset = log₂(block bytes) &nbsp;·&nbsp; index = log₂(blocks ÷ ways) &nbsp;·&nbsp; tag = address bits − index − offset</div>
+<div class="callout key"><span class="lbl">Counting tricks</span><ul>
+<li><strong>Comparators = ways</strong>, not sets (fully associative: one per block).</li>
+<li>Memory blocks per set = (memory size ÷ block size) ÷ sets — use the memory that exists, not 2^address-bits.</li>
+<li>With 16-bit addresses and 4-bit fields, fields line up with hex digits: 0xBEEF → tag BE, set E, offset F.</li></ul></div>
+<p><strong>Replacement</strong> (associative only): LRU, FIFO/oldest, or random (surprisingly good). <strong>Stale data &amp; DMA:</strong> disk → memory makes cached copies stale (clear valid bits); before memory → disk, flush dirty blocks.</p>
+
+<div class="widget" id="w-cache">
+  <div class="w-h"><span class="wt">Interactive</span><span class="wd">Cache simulator — set the geometry, list addresses, and get the full hit/miss trace (LRU).</span></div>
+  <div class="w-b">
+    <div class="ctrl">
+      <label>Preset<select id="c-preset"><option value="dm">Worked trace · direct mapped</option><option value="sa">Worked trace · 2-way</option><option value="ps2">PS2 Q2 (literal: 8 B lines, 2-way, 4 sets)</option><option value="vec">Two arrays thrashing (direct mapped)</option></select></label>
+      <label>Address bits<input type="number" id="c-ab" min="4" max="32" value="16"></label>
+      <label>Block size (B)<input type="number" id="c-bs" min="1" value="16"></label>
+      <label>Blocks in cache<input type="number" id="c-nb" min="1" value="8"></label>
+      <label>Ways<input type="number" id="c-w" min="1" value="1"></label>
+    </div>
+    <div class="ctrl"><label style="flex:1">Addresses (hex, separated by spaces or commas)<textarea id="c-addr" rows="2" style="width:100%"></textarea></label><button type="button" class="primary" id="c-run">Run</button></div>
+    <div id="c-out" class="out"></div>
+  </div>
+</div>
+
+<div class="example"><div class="ex-h"><b>Worked trace</b>16-bit addresses, 8 blocks of 16 B — load either preset above to reproduce it</div><div class="ex-b">
+<p>Reads 0x0010, 0x0014, 0x0090, 0x0010, 0x0110, 0x0094, 0x0020, 0x0090. Direct mapped (8 sets, tag 9 bits): <strong>2 hits</strong> — set 1 thrashes between tags 0, 1, 2. Two-way (4 sets, tag 10 bits, LRU): <strong>3 hits</strong> — the second way absorbs part of the conflict.</p></div></div>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Write-through vs write-back on a write hit?</span><span class="rev"></span></summary><div class="ans"><p>WT writes cache and memory; WB writes only the cache and sets dirty.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Comparators for an 8-way cache of 4 KB with 32 B blocks?</span><span class="rev"></span></summary><div class="ans"><p>8 (one per way; capacity is a distractor).</p></div></details>
+<details class="q easy"><summary><span class="qid">E3</span><span class="qt">Locality type: one pass over an array; repeated loop; repeated linked-list walk?</span><span class="rev"></span></summary><div class="ans"><p>Spatial; both; temporal (nodes are scattered).</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">32-bit addresses, 2-way, 2048 blocks of 64 B: capacity, index bits, tag bits?</span><span class="rev"></span></summary><div class="ans"><p>128 KiB; 1024 sets → 10 index bits; offset 6; tag 16.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">512 MiB memory, 2-way 64 KiB cache, 64 B blocks: memory blocks per set?</span><span class="rev"></span></summary><div class="ans"><p>2²³ memory blocks ÷ 2⁹ sets = 2¹⁴ = 16 384 (using 2³² is the trap).</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Direct-mapped write-back: clean block A in set N; a store to uncached block B (also set N). Steps?</span><span class="rev"></span></summary><div class="ans"><p>A is clean → not written back. Copy B from memory into the cache, write the word in the cache, set dirty. Memory not updated now. (If A were dirty, write A back first.)</p></div></details>
+<details class="q med"><summary><span class="qid">M4</span><span class="qt">PS2 Q1: 2 MiB memory, 64 KiB cache, x-byte blocks — field widths for DM, FA, k-way.</span><span class="rev"></span></summary><div class="ans"><p>21-bit address, offset log₂x. DM: index log₂(2¹⁶/x), tag 5. FA: tag 21 − log₂x. k-way: index log₂(2¹⁶/(xk)), tag 5 + log₂k.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">dp += vecA[i]*vecB[i] (ints), vecA at 0x00100000, vecB at 0x00200000; 2-way, 1024 sets, 64 B blocks. Set 0 after i=0? When is set 0 next touched? Miss rate? With one set of 2 blocks?</span><span class="rev"></span></summary><div class="ans"><p>Both map to set 0 and both fit (2 ways): vecA[0..15], vecB[0..15]. Next at i = 1024 × 16 = 16 384. Miss rate 1/16. One set, 2 blocks, LRU: each array evicts its own old block → still 1/16. Try the "two arrays" preset to see what happens with only one way.</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">PS2 Q2 (literal): 64 B 2-way LRU cache, 8 B lines; 15 reads 0x2ABC … 0xEAB9. Hit rate?</span><span class="rev"></span></summary><div class="ans"><p>Offset A2–A0, set A4–A3, tag A15–A5. Only 0x924F hits → 1/15 ≈ 6.7%, with 6 evictions (load the preset to see each step). The posted solution assumes 16 B lines and 2 sets of 4 ways; under that geometry the correct count is 3 hits (its hit on 0xB647 is a slip). State your geometry on the exam.</p></div></details>
+</section>
+
+<!-- ============ 11 ============ -->
+<section class="topic" id="s11" data-short="Disks &amp; virtual memory">
+<h2><span class="num">11</span>Secondary storage &amp; virtual memory</h2>
+<div class="lecref">Lectures 9–10 · Tutorial 10</div>
+<p class="lead">Virtual memory gives each program a full private address space by treating RAM as a fully associative, OS-managed cache of pages on disk. The MMU translates every address; the TLB caches recent translations.</p>
+<h3>Learn</h3>
+<p><strong>Hierarchy:</strong> registers → SRAM cache → DRAM (~15 ns) → flash (35–100 μs) → magnetic disk (~5 ms, ≈ 10⁵× slower than DRAM).</p>
+<p><strong>Disks:</strong> spinning platters, heads over concentric <strong>tracks</strong> split into <strong>sectors</strong>; a <strong>cylinder</strong> = all tracks under the heads at one arm position; formatting adds markers and ECC; the <strong>file system</strong> is the OS's (medium-independent) structure.</p>
+<div class="formula">T<sub>access</sub> ≈ T<sub>seek</sub> (avg 5–8 ms) + ½ rotation + T<sub>transfer</sub> &nbsp;&nbsp; ½ rotation = 0.5 × 60 / RPM s</div>
+<h4>Address translation</h4>
+<div class="fieldbar"><div class="f-tag" style="flex:20">Virtual page number (VPN) — 20 bits</div><div class="f-off" style="flex:12">Page offset — 12 bits</div></div>
+<p style="text-align:center;margin:-6px 0 6px;color:var(--ink3)">↓ page table[VPN] → valid? frame number (else page fault) · offset copied unchanged ↓</p>
+<div class="fieldbar"><div class="f-idx" style="flex:18">Physical frame number (PPN) — 18 bits (1 GiB RAM)</div><div class="f-off" style="flex:12">Page offset — 12 bits</div></div>
+<p style="font-size:13px;color:var(--ink3);margin-top:-6px">Example: 32-bit virtual addresses, 4 KiB pages, 1 GiB physical memory.</p>
+<ul>
+<li>Offset bits = log₂(page size); VPN = VA bits − offset; PPN bits = log₂(physical memory ÷ page size).</li>
+<li>Page table (in main memory): one entry per virtual page (2^VPN). PTE = frame (or disk location) + valid, dirty, permission bits. PTE address = base register + VPN × PTE size.</li>
+<li><strong>TLB</strong> in the MMU caches PTEs (tag = VPN, data = PPN + control), usually fully associative. Speeds translation; not required. The MMU is required.</li></ul>
+<div class="tbl-wrap"><table>
+<tr><th></th><th>Cache</th><th>Virtual memory</th></tr>
+<tr><td>Unit</td><td>block, 16–128 B</td><td>page, 2–16 KiB (disk: huge latency, good bandwidth)</td></tr>
+<tr><td>Miss</td><td>cache miss → DRAM</td><td>page fault → disk</td></tr>
+<tr><td>Placement</td><td>DM … fully associative</td><td>fully associative</td></tr>
+<tr><td>Managed by</td><td>hardware</td><td>OS + MMU</td></tr></table></div>
+<div class="callout key"><span class="lbl">Page fault</span><ol class="steps" style="margin:4px 0 0">
+<li>PTE invalid → MMU raises an exception.</li><li>OS picks a victim frame (LRU), writes it to disk if dirty.</li>
+<li>OS starts a DMA read of the page and runs another program meanwhile.</li><li>On completion: update page table + TLB, restart the faulting instruction.</li></ol></div>
+<p><strong>Thrashing</strong> (excessive swapping): the working set exceeds RAM, so the system spends its time paging.</p>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Where are the page table and the TLB?</span><span class="rev"></span></summary><div class="ans"><p>Page table: main memory. TLB: in the MMU, inside the processor.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Two benefits of virtual memory.</span><span class="rev"></span></summary><div class="ans"><p>Isolation/protection between programs; programs larger than physical memory.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">7200 RPM disk, 6 ms average seek: average access (ignore transfer)?</span><span class="rev"></span></summary><div class="ans"><p>Rotation 8.33 ms → ½ = 4.17 ms; total ≈ 10.2 ms.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">16-bit VA, 8 KiB pages; PTE 0–3 = (v0,f1),(v1,f3),(v1,f6),(v0,f0). Translate 0x7AFE.</span><span class="rev"></span></summary><div class="ans"><p>Offset 13 bits → VPN = 3, offset 0x1AFE. Entry 3 invalid → <strong>page fault</strong> (0x1AFE is the trap).</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">32-bit, 4 KiB pages; entry 2 valid, frame 0x00411. Translate 0x00002010. Entries in the table?</span><span class="rev"></span></summary><div class="ans"><p>VPN 2, offset 0x010 → <strong>0x00411010</strong>. 2²⁰ = 1M entries.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">32-bit VA, 1 GiB RAM, 4 KiB pages, 16 control bits per PTE (whole bytes). Page table size?</span><span class="rev"></span></summary><div class="ans"><p>2²⁰ entries; frame 18 bits + 16 = 34 bits → 5 B; 5 MiB.</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">Why is the TLB fully associative?</span><span class="rev"></span></summary><div class="ans"><p>Lowest miss rate, and a miss costs a page-table read in DRAM; it is small, so the comparators are affordable, and translation already involves the MMU so a slightly slower lookup is acceptable.</p></div></details>
+</section>
+
+<!-- ============ 12 ============ -->
+<section class="topic" id="s12" data-short="Adders &amp; multiplication">
+<h2><span class="num">12</span>Arithmetic: adders, carry lookahead, multiplication, Booth</h2>
+<div class="lecref">Lectures 10–11</div>
+<p class="lead">Everything starts from a full adder. Chain n of them and the carry ripples (≈ 2n + 1 gate delays); compute carries in parallel with generate/propagate to go faster. Multiplication adds shifted partial products; signed operands need sign extension, and Booth's algorithm cuts the additions.</p>
+<h3>Learn</h3>
+<p><strong>ALU:</strong> two inputs, one output, function chosen by an op-code from control (simplest: AND, OR and a mux). Subtraction reuses the adder: A − B = A + NOT B + 1 (XOR-invert B, carry-in = 1). ARM's add/sub is the same for signed and unsigned; only multiply/divide differ.</p>
+<div class="formula">S = A ⊕ B ⊕ C<sub>in</sub> &nbsp;&nbsp;&nbsp; C<sub>out</sub> = AB + AC<sub>in</sub> + BC<sub>in</sub></div>
+<figure>
+<svg viewBox="0 0 760 170" role="img" aria-label="4-bit ripple-carry adder: each full adder waits for the previous carry">
+<defs><marker id="rca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker></defs>
+<g font-family="var(--sans)" font-size="12.5">
+<g fill="var(--card)" stroke="var(--ink3)" stroke-width="1.3"><rect x="90" y="56" width="110" height="56" rx="8"/><rect x="250" y="56" width="110" height="56" rx="8"/><rect x="410" y="56" width="110" height="56" rx="8"/><rect x="570" y="56" width="110" height="56" rx="8"/></g>
+<g class="svg-ink" font-weight="700" text-anchor="middle"><text x="145" y="89">FA 3</text><text x="305" y="89">FA 2</text><text x="465" y="89">FA 1</text><text x="625" y="89">FA 0</text></g>
+<g class="svg-line" stroke-width="1.3"><path d="M570 84H522" marker-end="url(#rca)" stroke="var(--warn)" stroke-width="2"/><path d="M410 84H362" marker-end="url(#rca)" stroke="var(--warn)" stroke-width="2"/><path d="M250 84H202" marker-end="url(#rca)" stroke="var(--warn)" stroke-width="2"/><path d="M90 84H40" marker-end="url(#rca)" stroke="var(--warn)" stroke-width="2"/><path d="M730 84H682" marker-end="url(#rca)" stroke="var(--warn)" stroke-width="2"/>
+<path d="M130 22V54" marker-end="url(#rca)"/><path d="M160 22V54" marker-end="url(#rca)"/><path d="M290 22V54" marker-end="url(#rca)"/><path d="M320 22V54" marker-end="url(#rca)"/><path d="M450 22V54" marker-end="url(#rca)"/><path d="M480 22V54" marker-end="url(#rca)"/><path d="M610 22V54" marker-end="url(#rca)"/><path d="M640 22V54" marker-end="url(#rca)"/>
+<path d="M145 112V142" marker-end="url(#rca)"/><path d="M305 112V142" marker-end="url(#rca)"/><path d="M465 112V142" marker-end="url(#rca)"/><path d="M625 112V142" marker-end="url(#rca)"/></g>
+<g class="svg-ink2" font-family="var(--mono)" font-size="12" text-anchor="middle"><text x="130" y="16">a3</text><text x="160" y="16">b3</text><text x="290" y="16">a2</text><text x="320" y="16">b2</text><text x="450" y="16">a1</text><text x="480" y="16">b1</text><text x="610" y="16">a0</text><text x="640" y="16">b0</text>
+<text x="145" y="160">s3</text><text x="305" y="160">s2</text><text x="465" y="160">s1</text><text x="625" y="160">s0</text><text x="40" y="76">c4</text><text x="226" y="76">c3</text><text x="386" y="76">c2</text><text x="546" y="76">c1</text><text x="716" y="76">c0</text></g>
+</g></svg>
+<figcaption>The carry (amber) must ripple through every stage — the critical path grows linearly with n.</figcaption></figure>
+<p><strong>Flags:</strong> Z = result 0 · C = carry out of MSB · N = result MSB · V = C<sub>in</sub>(MSB) ⊕ C<sub>out</sub>.</p>
+<h4>Carry lookahead</h4>
+<div class="formula">g<sub>i</sub> = a<sub>i</sub>b<sub>i</sub> (generate) &nbsp;·&nbsp; p<sub>i</sub> = a<sub>i</sub> + b<sub>i</sub> (propagate) &nbsp;·&nbsp; c<sub>i+1</sub> = g<sub>i</sub> + p<sub>i</sub>c<sub>i</sub><br>c₁ = g₀ + p₀c₀ &nbsp;·&nbsp; c₂ = g₁ + p₁g₀ + p₁p₀c₀ &nbsp;·&nbsp; c₃ = g₂ + p₂g₁ + p₂p₁g₀ + p₂p₁p₀c₀</div>
+<p>Full expansion over 32 bits is too large, so lookahead works in 4-bit blocks with block signals: P₀ = p₃p₂p₁p₀, G₀ = g₃ + p₃g₂ + p₃p₂g₁ + p₃p₂p₁g₀, and C₁ = G₀ + P₀c₀, C₂ = G₁ + P₁G₀ + P₁P₀c₀ … (74283 adder, 74F182 lookahead chip). More gates and power, far less delay.</p>
+<h4>Multiplication</h4>
+<p>m-bit × n-bit needs up to m + n bits. Each multiplier bit ANDs the multiplicand into a shifted partial product; sum them (6 × 4: 110 × 100 → 11000 = 24). A shift-add multiplier does one test/add/shift per multiplier bit — 32 iterations for 32 bits.</p>
+<div class="tbl-wrap"><table>
+<tr><th>Multiplicand</th><th>Multiplier</th><th>Rule (2's complement)</th></tr>
+<tr><td>+</td><td>+</td><td>ordinary</td></tr><tr><td>−</td><td>+</td><td>multiply, <strong>sign-extend each partial product</strong> to 2n bits</td></tr>
+<tr><td>+</td><td>−</td><td>swap the operands, then as above</td></tr><tr><td>−</td><td>−</td><td>negate both (fails for the most negative number)</td></tr></table></div>
+<div class="example"><div class="ex-h"><b>Lecture example</b>−3 × 3, 4-bit operands → 8-bit product</div><div class="ex-b"><pre>        1101      (−3)
+      × 0011      (+3)
+  ──────────
+    11111101      bit 0: −3, sign-extended
+    11111010      bit 1: −3 shifted
+  + 00000000
+  ──────────
+  1 11110111  → keep 8 bits: 11110111 = −9 ✓</pre></div></div>
+<p><strong>Booth's algorithm:</strong> append a 0 right of the multiplier; each bit pair (bit i, bit i−1) gives a digit: <span class="bits">00 → 0</span>, <span class="bits">01 → +M</span>, <span class="bits">10 → −M</span>, <span class="bits">11 → 0</span>. Each nonzero digit adds ±M shifted by i (2n-bit, sign-extended). Runs of 1s collapse into one subtract + one add, and signed operands work directly.</p>
+
+<div class="widget" id="w-booth">
+  <div class="w-h"><span class="wt">Interactive</span><span class="wd">Booth multiplier — enter any operands and see the recoding and partial products.</span></div>
+  <div class="w-b">
+    <div class="ctrl">
+      <label>Multiplicand M<input type="number" id="b-m" value="23"></label>
+      <label>Multiplier Q<input type="number" id="b-q" value="-10"></label>
+      <label>Bits n<input type="number" id="b-n" min="2" max="16" value="6"></label>
+      <button type="button" class="primary" id="b-run">Multiply</button>
+    </div>
+    <div id="b-out" class="out"></div>
+  </div>
+</div>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">Define generate and propagate.</span><span class="rev"></span></summary><div class="ans"><p>gᵢ = aᵢbᵢ creates a carry on its own; pᵢ = aᵢ + bᵢ passes an incoming carry; cᵢ₊₁ = gᵢ + pᵢcᵢ.</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">Booth digit for pair (1, 0)? (0, 1)?</span><span class="rev"></span></summary><div class="ans"><p>(1,0): −M (start of a run of 1s). (0,1): +M (end of a run).</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">Unsigned 1011 × 0110 with partial products.</span><span class="rev"></span></summary><div class="ans"><p>0000 + 10110 + 101100 + 0 = 1000010₂ = 66 (11 × 6).</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">−5 × 3 in 4-bit 2's complement (8-bit result).</span><span class="rev"></span></summary><div class="ans"><p>11111011 + 11110110 = 1 11110001 → 11110001 = −15 ✓.</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Flags after 4-bit 0111 + 0001, and after 3 − 5?</span><span class="rev"></span></summary><div class="ans"><p>1000: N=1 Z=0 C=0 V=1. 0011 + 1011 = 1110: N=1 Z=0 C=0 (borrow) V=0.</p></div></details>
+<details class="q med"><summary><span class="qid">M4</span><span class="qt">a = 1011, b = 0110, c₀ = 0: g, p, and c₁…c₄ by lookahead.</span><span class="rev"></span></summary><div class="ans"><p>g = 0010, p = 1111; c₁ = 0, c₂ = 1, c₃ = 1, c₄ = 1. Check 11 + 6 = 1 0001 ✓.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">13 × (−6) with Booth, 6-bit operands. (Verify with the widget afterwards.)</span><span class="rev"></span></summary><div class="ans"><p>−6 = 111010 → digits 0 0 −1 +1 −1 0. Partial products: −M·2 = 111111100110, +M·4 = 000000110100, −M·8 = 111110011000. Sum = 111110110010 = −78 ✓.</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">PS3 Q2: −16 × −4 in 5-bit, naive and Booth.</span><span class="rev"></span></summary><div class="ans"><p>Naive: negate both → +16 doesn't fit in 5 bits → fails. Booth: −4 = 11100 → digits 0 0 −1 0 0 → one partial product −M·4 with −M = +16 at 10-bit width → 0001000000 = 64 ✓.</p></div></details>
+<details class="q hard"><summary><span class="qid">H3</span><span class="qt">Gate delays of a 32-bit ripple-carry adder? What does lookahead cost?</span><span class="rev"></span></summary><div class="ans"><p>2·32 + 1 = 65. Lookahead computes carries in parallel at the cost of more gates, area and power.</p></div></details>
+</section>
+
+<!-- ============ 13 ============ -->
+<section class="topic" id="s13" data-short="Floating point">
+<h2><span class="num">13</span>Floating point &amp; IEEE-754</h2>
+<div class="lecref">Lecture 11 · Tutorial 10</div>
+<p class="lead">A float is sign × normalised mantissa × base<sup>exponent</sup>, packed into fields with a biased (excess) exponent. Exams hand you a custom 16-bit format: encode, decode, add, multiply — always the same recipe.</p>
+<h3>Learn</h3>
+<p><strong>Fixed point first:</strong> whole part by repeated ÷2; fraction by repeated ×2, taking the integer bit each time (MSB first). 0.375 → 0.75 (0) → 1.5 (1) → 1.0 (1) ⇒ 0.011₂, so 5.375 = 101.011₂.</p>
+<p><strong>Normalise</strong> so one 1 is left of the point (base 2): 101.011 = 1.01011 × 2². Moving the point left adds to the exponent. With base 4 or 8 the exponent must be a power of that base: more range, less granularity.</p>
+<p><strong>Fields:</strong> sign (1 = negative) · exponent field = true exponent + excess (unsigned) · mantissa = bits after the point if there is a <strong>hidden 1</strong>, else the whole normalised mantissa. Smaller excess favours big numbers; larger excess favours small ones.</p>
+<div class="two">
+<div class="example"><div class="ex-h"><b>Encode</b>5.375 · 1 | 5 exc-16 | 10 hidden</div><div class="ex-b"><ol class="steps">
+<li>101.011 = 1.01011 × 2²</li><li>S = 0, exp = 2 + 16 = 10010</li><li>mant = 0101100000</li><li>0 10010 0101100000 = <strong>0x4960</strong></li></ol></div></div>
+<div class="example"><div class="ex-h"><b>Decode</b>0xB464 · 1 | 5 exc-8 | 10 hidden</div><div class="ex-b"><ol class="steps">
+<li>1 01101 0001100100</li><li>S = 1, exp = 13 − 8 = 5</li><li>1.0001100100 × 2⁵ = 100011.001</li><li>= <strong>−35.125</strong></li></ol></div></div></div>
+<div class="tbl-wrap"><table>
+<tr><th>IEEE-754</th><th>Sign</th><th>Exponent</th><th>Mantissa</th><th>Bias</th></tr>
+<tr><td>Single (32)</td><td>1</td><td>8</td><td>23 (hidden 1)</td><td>127</td></tr>
+<tr><td>Double (64)</td><td>1</td><td>11</td><td>52 (hidden 1)</td><td>1023</td></tr></table></div>
+<p><strong>Special values:</strong> exponent all 0 + mantissa 0 = ±0 · exponent all 1 + mantissa 0 = ±∞ · exponent all 1 + mantissa ≠ 0 = NaN.</p>
+<div class="callout key"><span class="lbl">Rounding with Guard · Round · Sticky</span>
+<p>Three extra bits beyond the mantissa (S = OR of everything further right). Default <strong>round to nearest, ties to even</strong>: GRS = 0xx → truncate · 100 → tie: round so the LSB becomes 0 · 101/110/111 → round up (away from zero). Other modes: ties away from zero, toward +∞, toward −∞, toward zero. If rounding overflows the mantissa, renormalise and bump the exponent.</p></div>
+<p><strong>Addition:</strong> align (or go to fixed point) → same signs: add; different: larger − smaller, larger's sign → normalise → round → bias → pack. <strong>Multiplication:</strong> sign = XOR; multiply mantissas (naively); add true exponents; renormalise; round; bias; pack. Lecture: (−1.01101 × 2³) × (1.0111 × 2⁻⁵) = −10.000001011 × 2⁻² = −1.0000001011 × 2⁻¹.</p>
+<div class="callout warn"><span class="lbl">The L11 addition slide</span><p>0xA12C + 0x546F (excess-8) is −1.29296875 + 9080 = 9078.707. At exponent 13 with 10 mantissa bits the spacing is 2³ = 8, so it rounds back to <strong>9080 = 0x546F</strong> — the slide's 0x504C has a wrong exponent. Good illustration of a small number being absorbed. Try it in the decoder below.</p></div>
+
+<div class="widget" id="w-fp">
+  <div class="w-h"><span class="wt">Interactive</span><span class="wd">Floating-point encoder / decoder for any format — shows every step, GRS bits and rounding error.</span></div>
+  <div class="w-b">
+    <div class="ctrl">
+      <label>Format<select id="f-preset"><option value="lec16">Lecture 16-bit · excess-16 · hidden 1</option><option value="lec8">16-bit · excess-8 · hidden 1</option><option value="ps3">PS3 Q3 · excess-5 · no hidden 1 · truncate</option><option value="ieee">IEEE-754 single</option><option value="custom">Custom…</option></select></label>
+      <label>Exponent bits<input type="number" id="f-eb" min="2" max="11" value="5"></label>
+      <label>Excess<input type="number" id="f-ex" value="16"></label>
+      <label>Mantissa bits<input type="number" id="f-mb" min="2" max="52" value="10"></label>
+      <label class="chk"><input type="checkbox" id="f-hid" checked>hidden 1</label>
+      <label>Rounding<select id="f-rnd"><option value="ne">nearest, ties to even</option><option value="tr">truncate</option></select></label>
+    </div>
+    <div class="ctrl">
+      <label>Encode a decimal<input type="text" id="f-val" value="5.375" style="width:140px"></label>
+      <button type="button" class="primary" id="f-enc">Encode</button>
+      <span style="width:24px"></span>
+      <label>Decode hex<input type="text" id="f-hex" value="0xB464" style="width:140px"></label>
+      <button type="button" id="f-dec">Decode</button>
+    </div>
+    <div id="f-out" class="out"></div>
+  </div>
+</div>
+
+<h3 class="ph">Practice</h3>
+<details class="q easy"><summary><span class="qid">E1</span><span class="qt">0.625 and 0.1 in binary.</span><span class="rev"></span></summary><div class="ans"><p>0.101₂; 0.000110011… (0011 repeats — not exactly representable).</p></div></details>
+<details class="q easy"><summary><span class="qid">E2</span><span class="qt">What does a hidden 1 buy you?</span><span class="rev"></span></summary><div class="ans"><p>One extra bit of precision: a normalised base-2 mantissa always starts with 1, so it needn't be stored.</p></div></details>
+<details class="q easy"><summary><span class="qid">E3</span><span class="qt">Round-to-nearest-even with GRS = 100: LSB 0? LSB 1?</span><span class="rev"></span></summary><div class="ans"><p>LSB 0: truncate. LSB 1: round up.</p></div></details>
+<details class="q med"><summary><span class="qid">M1</span><span class="qt">Encode −6.75 in IEEE single.</span><span class="rev"></span></summary><div class="ans"><p>110.11 = 1.1011 × 2² → 1 10000001 1011000… = <strong>0xC0D80000</strong>.</p></div></details>
+<details class="q med"><summary><span class="qid">M2</span><span class="qt">Decode IEEE 0xC1480000 and 0x3F400000.</span><span class="rev"></span></summary><div class="ans"><p>−1.1001 × 2³ = <strong>−12.5</strong>; 1.1 × 2⁻¹ = <strong>0.75</strong>.</p></div></details>
+<details class="q med"><summary><span class="qid">M3</span><span class="qt">Excess-8, hidden 1: encode −2.5 and 0.40625. Excess-16: decode 0xC2A0.</span><span class="rev"></span></summary><div class="ans"><p>−1.01 × 2¹ → <strong>0xA500</strong>. 1.101 × 2⁻² → <strong>0x1A80</strong>. 1 10000 1010100000 → <strong>−1.65625</strong>.</p></div></details>
+<details class="q med"><summary><span class="qid">M4</span><span class="qt">Excess-16: 5.375 + (−1.25), packed.</span><span class="rev"></span></summary><div class="ans"><p>101.011 − 1.010 = 100.001 = 1.00001 × 2² → 0 10010 0000100000 = <strong>0x4820</strong>.</p></div></details>
+<details class="q med"><summary><span class="qid">M5</span><span class="qt">PS3 Q3a: excess-5, no hidden 1, 10-bit mantissa, truncation. Encode 3.1415; error?</span><span class="rev"></span></summary><div class="ans"><p>11.00100100 = 1.100100100 × 2¹ → 0 00110 1100100100 = 0x1B24 → 3.140625, error 0.000875.</p></div></details>
+<details class="q hard"><summary><span class="qid">H1</span><span class="qt">Excess-16, hidden 1, nearest-even: encode 0.3. Value actually stored?</span><span class="rev"></span></summary><div class="ans"><p>1.0011001100 1100… × 2⁻² → G = 1, R = 1 → round up → 0011001101 → <strong>0x38CD</strong> = 0.300048828125 (error ≈ 4.9 × 10⁻⁵).</p></div></details>
+<details class="q hard"><summary><span class="qid">H2</span><span class="qt">PS3 Q1, Q4a: IEEE single of 0.333 and of −1.234 + 2.589.</span><span class="rev"></span></summary><div class="ans"><p>0.333 = 1.0101010011111101111100… × 2⁻² → <strong>0x3EAA7EFA</strong>. Sum = +1.355 → <strong>0x3FAD70A4</strong> (positive). The posted solutions use exponent −1 and a sign of 1 — slips.</p></div></details>
+<details class="q hard"><summary><span class="qid">H3</span><span class="qt">Excess-16: (1.5 × 2³) × (−1.25 × 2⁻¹), packed.</span><span class="rev"></span></summary><div class="ans"><p>1.1 × 1.01 = 1.111, exponent 2, negative → −7.5 → 1 10010 1110000000 = <strong>0xCB80</strong>.</p></div></details>
+<details class="q hard"><summary><span class="qid">H4</span><span class="qt">Excess-16, nearest-even: 1.0 + 2⁻¹¹ and 1.0 + 3·2⁻¹².</span><span class="rev"></span></summary><div class="ans"><p>GRS = 100, LSB 0 → stays 1.0 (0x4000). GRS = 110 → up to 1 + 2⁻¹⁰ (0x4001).</p></div></details>
+</section>
+
+<!-- ============ 14 ============ -->
+<section class="topic" id="s14" data-short="Mock exam">
+<h2><span class="num">14</span>Mock exam</h2>
+<div class="lecref">All lectures · ~2 hours · closed book</div>
+<p class="lead">Eighteen questions in rough exam proportions. Do them all on paper first, then mark yourself. More real exams: <a href="https://ecse324.ece.mcgill.ca/past_exams/exams.html" target="_blank" rel="noopener">ECSE 324 past exams (C. Dubach)</a>.</p>
+<h3 class="ph">Part A — short answer</h3>
+<details class="q easy"><summary><span class="qid">A1</span><span class="qt">−100 in 8-bit 2's complement (binary, hex).</span><span class="rev"></span></summary><div class="ans"><p>01100100 → 10011011 + 1 = <strong>10011100 = 0x9C</strong>.</p></div></details>
+<details class="q easy"><summary><span class="qid">A2</span><span class="qt">Two reasons RISC uses load/store.</span><span class="rev"></span></summary><div class="ans"><p>Memory is slow, so register-only ALU ops stay fast and uniform; fixed, simple instructions are easy to decode and pipeline.</p></div></details>
+<details class="q med"><summary><span class="qid">A3</span><span class="qt">Bytes at 0x200–0x203: 34 12 CD AB. LDR from 0x200? LDRSH from 0x202?</span><span class="rev"></span></summary><div class="ans"><p><strong>0xABCD1234</strong>; <strong>0xFFFFABCD</strong>.</p></div></details>
+<details class="q med"><summary><span class="qid">A4</span><span class="qt">R0 = 0x80000000; CMP R0, #1. BGT taken? BHI taken?</span><span class="rev"></span></summary><div class="ans"><p>BGT: no (−2³¹ &lt; 1). BHI: yes (2³¹ &gt; 1 unsigned).</p></div></details>
+<details class="q easy"><summary><span class="qid">A5</span><span class="qt">Which write policy needs a dirty bit, and why?</span><span class="rev"></span></summary><div class="ans"><p>Write-back: memory isn't updated on hits, so dirty marks blocks to write back on eviction.</p></div></details>
+<details class="q easy"><summary><span class="qid">A6</span><span class="qt">Why is the MMU required for virtual memory but not the TLB?</span><span class="rev"></span></summary><div class="ans"><p>The MMU translates and raises page faults; the TLB only caches PTEs for speed.</p></div></details>
+<details class="q easy"><summary><span class="qid">A7</span><span class="qt">UART 8N1 at 115 200 bit/s: bytes per second?</span><span class="rev"></span></summary><div class="ans"><p><strong>11 520 B/s</strong>.</p></div></details>
+<details class="q easy"><summary><span class="qid">A8</span><span class="qt">IEEE single encodings of NaN and −0.</span><span class="rev"></span></summary><div class="ans"><p>NaN: exponent 11111111, mantissa ≠ 0. −0: 0x80000000.</p></div></details>
+<h3 class="ph">Part B — problems</h3>
+<details class="q med"><summary><span class="qid">B1</span><span class="qt">Five-step RTN for LDR R3, [R6, #−4].</span><span class="rev"></span></summary><div class="ans"><pre>1  MEM ADDR ← PC, read, IR ← MEM DATA, PC ← PC + 4
+2  decode; RA ← R6
+3  RZ ← RA − 4
+4  MEM ADDR ← RZ, read, RY ← MEM DATA
+5  R3 ← RY</pre></div></details>
+<details class="q med"><summary><span class="qid">B2</span><span class="qt">4 stages: 25, 40, 30, 35 ns; 5 ns registers; 200 instructions. f<sub>max</sub>, pipelined time, non-pipelined time, speed-up.</span><span class="rev"></span></summary><div class="ans"><p>45 ns → 22.2 MHz; (4 + 199) × 45 = 9135 ns; 130 × 200 = 26 000 ns; ≈ 2.85×.</p></div></details>
+<details class="q hard"><summary><span class="qid">B3</span><span class="qt">No forwarding (decode only after the producer's W): ADD R1,R2,R3 / SUB R4,R1,R5 / AND R6,R7,R8 / ORR R9,R4,R6. Stall cycles? With forwarding?</span><span class="rev"></span></summary><div class="ans"><div class="pipe" style="grid-template-columns:auto repeat(14,38px)">
+<div class="lab">ADD</div><div class="cell">F</div><div class="cell">D</div><div class="cell">E</div><div class="cell">M</div><div class="cell">W</div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+<div class="lab">SUB</div><div></div><div class="cell">F</div><div class="cell stall">st</div><div class="cell stall">st</div><div class="cell stall">st</div><div class="cell">D</div><div class="cell">E</div><div class="cell">M</div><div class="cell">W</div><div></div><div></div><div></div><div></div><div></div>
+<div class="lab">AND</div><div></div><div></div><div class="cell stall">F</div><div class="cell stall">F</div><div class="cell stall">F</div><div class="cell">F</div><div class="cell">D</div><div class="cell">E</div><div class="cell">M</div><div class="cell">W</div><div></div><div></div><div></div><div></div>
+<div class="lab">ORR</div><div></div><div></div><div></div><div></div><div></div><div></div><div class="cell">F</div><div class="cell stall">st</div><div class="cell stall">st</div><div class="cell stall">st</div><div class="cell">D</div><div class="cell">E</div><div class="cell">M</div><div class="cell">W</div>
+</div><p><strong>6 stall cycles</strong>, 14 cycles vs 8 ideal. With forwarding (no loads): no stalls.</p></div></details>
+<details class="q med"><summary><span class="qid">B4</span><span class="qt">32-bit addresses, 16 KiB 4-way cache, 32 B blocks: fields, comparators, total tag bits.</span><span class="rev"></span></summary><div class="ans"><p>512 blocks, 128 sets → offset 5, index 7, tag 20; 4 comparators; 512 × 20 = 10 240 bits.</p></div></details>
+<details class="q med"><summary><span class="qid">B5</span><span class="qt">32-bit VA, 8 KiB pages, 2 GiB RAM: offset, VPN, entries, frame bits.</span><span class="rev"></span></summary><div class="ans"><p>13; 19 → 524 288 entries; 18-bit frames.</p></div></details>
+<details class="q med"><summary><span class="qid">B6</span><span class="qt">1M × 16 from 256K × 8 chips (1-D).</span><span class="rev"></span></summary><div class="ans"><p>2 × 4 = 8 chips; A17–A0 to chips; A19–A18 → 2-to-4 decoder → bank CS.</p></div></details>
+<details class="q hard"><summary><span class="qid">B7</span><span class="qt">7 × (−3), 4-bit operands, Booth.</span><span class="rev"></span></summary><div class="ans"><p>−3 = 1101 → digits 0 −1 +1 −1. 11111001 + 00001110 + 11100100 = 11101011 = −21 ✓.</p></div></details>
+<details class="q med"><summary><span class="qid">B8</span><span class="qt">Encode −0.875 in IEEE single.</span><span class="rev"></span></summary><div class="ans"><p>1.11 × 2⁻¹ → <strong>0xBF600000</strong>.</p></div></details>
+<details class="q hard"><summary><span class="qid">B9</span><span class="qt">AAPCS leaf STRLEN: R0 → null-terminated string; return its length.</span><span class="rev"></span></summary><div class="ans"><pre>STRLEN: MOV  R1, R0
+LOOP:   LDRB R2, [R1], #1
+        CMP  R2, #0
+        BNE  LOOP
+        SUB  R0, R1, R0
+        SUB  R0, R0, #1     <span class="c">; don't count the terminator</span>
+        BX   LR</pre></div></details>
+<details class="q hard"><summary><span class="qid">B10</span><span class="qt">A device on a shared IRQ line and a timer request together. How is the source found (a) with polling (b) with vectors? (c) What must the ISR do before re-enabling interrupts?</span><span class="rev"></span></summary><div class="ans"><p>(a) Read each status register in order — order = priority. (b) Device sends a vector number; CPU jumps via the vector table; hardware arbitrates by priority. (c) Save PC, SR and used registers on the stack and acknowledge its device; then set IE.</p></div></details>
+</section>
+
+<!-- ============ 15 ============ -->
+<section class="topic" id="s15" data-short="Quick reference">
+<h2><span class="num">15</span>Quick reference</h2>
+<p class="lead">No crib sheet is allowed — rehearse this page in the last hour.</p>
+<div class="tbl-wrap"><table>
+<tr><th style="width:150px">Topic</th><th>Must know</th></tr>
+<tr><td>Units</td><td>KB = 10³, KiB = 2¹⁰; n address bits → 2ⁿ bytes</td></tr>
+<tr><td>2's complement</td><td>negate = invert + 1; range −2ⁿ⁻¹ … 2ⁿ⁻¹−1; extend by copying the MSB</td></tr>
+<tr><td>Overflow</td><td>unsigned: carry out; signed: same-sign inputs, different-sign result; V = C<sub>in</sub>(MSB) ⊕ C<sub>out</sub></td></tr>
+<tr><td>Memory model</td><td>ARMv7 little endian; half-word ×2, word ×4 alignment</td></tr>
+<tr><td>Datapath</td><td>5 steps, one hop per cycle; RA RB → RZ RM → RY; MuxB, MuxY, MuxMA</td></tr>
+<tr><td>Pipeline</td><td>T = slowest stage + register; (k + n − 1)·T; stall / forward / reorder; load-use stalls even with forwarding</td></tr>
+<tr><td>ARM</td><td>R13 SP, R14 LR, R15 PC; NZCV; S suffix; PC-relative = PC + 8; immediate = 8 bits ROR even</td></tr>
+<tr><td>Addressing</td><td>[Rn,#o] · [Rn,#o]! pre · [Rn],#o post · [Rn,Rm,LSL #k]</td></tr>
+<tr><td>Branches</td><td>signed GT GE LT LE · unsigned HI HS LO LS · EQ NE</td></tr>
+<tr><td>AAPCS</td><td>args R0–R3, result R0; callee saves R4–R11; non-leaf saves LR; PUSH = STMDB SP!, POP = LDMIA SP!</td></tr>
+<tr><td>I/O</td><td>memory-mapped; poll before every access; ISR saves state, acknowledges; IRQ return LR − 4</td></tr>
+<tr><td>Buses</td><td>one driver (tri-state); sync 1 round trip; async 4 end-to-end delays; UART ×16 clock, mid-bit sampling</td></tr>
+<tr><td>Memory</td><td>SRAM 6T; DRAM 1T1C + refresh; RAS row, CAS column; chips = width ratio × depth ratio</td></tr>
+<tr><td>Cache</td><td>offset = log₂ block; index = log₂(blocks/ways); tag = rest; comparators = ways; WB write miss fetches first</td></tr>
+<tr><td>Virtual memory</td><td>offset = log₂ page; 2^VPN entries; PTE = frame + valid/dirty/permissions; TLB caches PTEs</td></tr>
+<tr><td>Disk</td><td>seek + ½ rotation + transfer</td></tr>
+<tr><td>Adders</td><td>S = A⊕B⊕C; C<sub>out</sub> = AB + AC + BC; ripple 2n + 1; g = ab, p = a + b, cᵢ₊₁ = gᵢ + pᵢcᵢ</td></tr>
+<tr><td>Multiply</td><td>width m + n; sign-extend partial products; Booth 00→0, 01→+M, 10→−M, 11→0</td></tr>
+<tr><td>Floating point</td><td>(−1)ˢ × 1.m × 2^(e − bias); single 1/8/23 bias 127; double 1/11/52 bias 1023</td></tr>
+<tr><td>Rounding</td><td>GRS 0xx down; 100 tie → even; 101/110/111 up</td></tr>
+<tr><td>Specials</td><td>exp 0 + mant 0 = ±0; exp all 1 + mant 0 = ±∞; exp all 1 + mant ≠ 0 = NaN</td></tr>
+</table></div>
+</section>
+
+<footer>Sources: ECSE 324 F26 Lectures 1–11, Tutorials 3, 4, 9, 10, Practice Problem Sets 1–3 and solutions (myCourses, Fall 2026). Numerical answers were verified by script.</footer>
+</main>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ---------- theme ---------- */
+const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+let theme = store.get('ecse324-theme', prefersDark ? 'dark' : 'light');
+const applyTheme = () => document.documentElement.setAttribute('data-theme', theme);
+applyTheme();
+$('#theme-btn').addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; store.set('ecse324-theme', theme); applyTheme(); });
+
+/* ---------- questions: got-it marks + show/hide all ---------- */
+let got = store.get('ecse324-got', {});
+const sections = $$('section.topic');
+sections.forEach(sec => {
+  $$('details.q', sec).forEach((d, i) => {
+    const key = sec.id + ':' + $('.qid', d).textContent + ':' + i;
+    d.dataset.key = key;
+    const wrap = document.createElement('div'); wrap.className = 'gotit';
+    wrap.innerHTML = '<label><input type="checkbox"> Got it</label>';
+    d.appendChild(wrap);
+    const cb = $('input', wrap);
+    cb.checked = !!got[key]; d.classList.toggle('got', cb.checked);
+    cb.addEventListener('change', () => { got[key] = cb.checked; if(!cb.checked) delete got[key]; store.set('ecse324-got', got); d.classList.toggle('got', cb.checked); updateToc(); });
+  });
+  $$('h3.ph', sec).forEach(h => {
+    const box = document.createElement('div'); box.className = 'qhead';
+    h.parentNode.insertBefore(box, h); box.appendChild(h); h.style.flex = '1';
+    const tools = document.createElement('div'); tools.className = 'qtools';
+    tools.innerHTML = '<button type="button">Show all answers</button><button type="button">Hide all</button>';
+    box.appendChild(tools);
+    const [show, hide] = $$('button', tools);
+    const qs = () => { const out = []; let n = box.nextElementSibling; while(n && !(n.classList.contains('qhead'))){ if(n.matches('details.q')) out.push(n); n = n.nextElementSibling; } return out; };
+    show.addEventListener('click', () => qs().forEach(d => d.open = true));
+    hide.addEventListener('click', () => qs().forEach(d => d.open = false));
+  });
+});
+$('#reset-btn').addEventListener('click', () => { got = {}; store.set('ecse324-got', got); $$('details.q').forEach(d => { d.classList.remove('got'); $('.gotit input', d).checked = false; }); updateToc(); });
+
+/* ---------- table of contents + scrollspy ---------- */
+const tocList = $('#toc-list');
+sections.forEach(sec => {
+  const li = document.createElement('li');
+  const num = $('h2 .num', sec).textContent;
+  li.innerHTML = `<a href="#${sec.id}"><span>${num}. ${sec.dataset.short}</span><span class="prog"></span></a>`;
+  tocList.appendChild(li);
+});
+function updateToc(){
+  sections.forEach((sec, i) => {
+    const qs = $$('details.q', sec); const done = qs.filter(d => got[d.dataset.key]).length;
+    const p = $$('.prog', tocList)[i]; p.textContent = qs.length ? `${done}/${qs.length}` : '';
+    p.classList.toggle('done', qs.length > 0 && done === qs.length);
+  });
+}
+updateToc();
+const links = $$('a', tocList);
+const spy = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id)); } });
+}, { rootMargin: '-30% 0px -60% 0px' });
+sections.forEach(s => spy.observe(s));
+
+/* ---------- datapath stepper ---------- */
+const FETCH = 'MEM ADDR ← PC, MEM read, IR ← MEM DATA, PC ← PC + 4';
+const DP = {
+  'ADD R3, R4, R5': [[1,FETCH],[2,'Decode; RA ← R4, RB ← R5'],[3,'RZ ← RA + RB'],[4,'RY ← RZ   (no memory access: MuxY passes RZ)'],[5,'R3 ← RY']],
+  'ADD R3, R4, #1000': [[1,FETCH],[2,'Decode; RA ← R4   (immediate sits in IR)'],[3,'RZ ← RA + 1000   (MuxB selects the immediate)'],[4,'RY ← RZ'],[5,'R3 ← RY']],
+  'LDR R5, [R4, #32]': [[1,FETCH],[2,'Decode; RA ← R4'],[3,'RZ ← RA + 32   (effective address)'],[4,'MEM ADDR ← RZ (MuxMA), MEM read, RY ← MEM DATA   (may stall)'],[5,'R5 ← RY']],
+  'STR R5, [R8, #32]': [[1,FETCH],[2,'Decode; RA ← R8, RB ← R5'],[3,'RZ ← RA + 32, RM ← RB'],[4,'MEM ADDR ← RZ, MEM DATA ← RM, MEM write   (may stall)'],[5,'— idle: a store writes no register']],
+  'B LOC': [[1,FETCH],[2,'Decode'],[3,'PC ← PC + branch offset (from IR)'],[4,'— idle'],[5,'— idle']],
+  'BEQ R5, R6, LOC': [[1,FETCH],[2,'Decode; RA ← R5, RB ← R6'],[3,'RZ ← RA − RB; if Z = 1 then PC ← PC + offset (target always computed, Z gates the PC write)'],[4,'— idle'],[5,'— idle']]
+};
+const dpSel = $('#dp-instr');
+Object.keys(DP).forEach(k => { const o = document.createElement('option'); o.textContent = k; dpSel.appendChild(o); });
+let dpStep = 0;
+function dpRender(){
+  const steps = DP[dpSel.value];
+  for(let i=1;i<=5;i++){
+    const g = $('#dp-s'+i); g.classList.remove('on','idle');
+    if(dpStep === i){ g.classList.add(steps[i-1][1].startsWith('—') ? 'idle' : 'on'); }
+  }
+  const box = $('#dp-rtn');
+  if(dpStep === 0){ box.innerHTML = '<span class="step">Ready</span>Press <b>Next step</b> to fetch <b>' + dpSel.value + '</b>.'; return; }
+  let html = '';
+  for(let i=0;i<dpStep;i++){ html += `<div style="opacity:${i===dpStep-1?1:.55}"><span class="step" style="display:inline-block;min-width:72px">Cycle ${i+1}</span> ${steps[i][1]}</div>`; }
+  box.innerHTML = html;
+}
+$('#dp-next').addEventListener('click', () => { if(dpStep < 5) dpStep++; dpRender(); });
+$('#dp-prev').addEventListener('click', () => { if(dpStep > 0) dpStep--; dpRender(); });
+$('#dp-reset').addEventListener('click', () => { dpStep = 0; dpRender(); });
+dpSel.addEventListener('change', () => { dpStep = 0; dpRender(); });
+dpRender();
+
+/* ---------- pipeline scenarios ---------- */
+// each row: [label, startCol, [cells]] ; cell: text or [text, cls]
+const S = 'stall';
+const PIPE = {
+  'Data hazard · stall': {cycles:9, rows:[
+    ['ADD R2, R3, R7',1,['F','D','E','M','W']],
+    ['SUB R9, R2, R8',2,['F',['stall',S],['stall',S],['stall',S],'D','E','M','W']]],
+    note:'SUB needs R2 in Decode (cycle 3) but ADD only writes it in cycle 5, so SUB is held in Decode for 3 cycles (bubbles flow down the pipe). It finishes in cycle 9.'},
+  'Data hazard · forwarding': {cycles:9, rows:[
+    ['ADD R2, R3, R7',1,['F','D',['E','fwd'],'M','W']],
+    ['SUB R9, R2, R8',2,['F','D',['E','fwd'],'M','W']]],
+    note:'ADD\'s ALU result (RZ) is fed back through a mux straight into SUB\'s ALU input in cycle 4. No stall: SUB finishes in cycle 6.'},
+  'Load-use · forwarding': {cycles:9, rows:[
+    ['LDR R1, [R2]',1,['F','D','E',['M','fwd'],'W']],
+    ['ADD R3, R1, R4',2,['F','D',['stall',S],['E','fwd'],'M','W']]],
+    note:'The loaded value only exists after the Memory stage (cycle 4). Even with forwarding, ADD must wait one cycle; its Execute in cycle 5 receives the memory data. A compiler hides this by moving an independent instruction between them.'},
+  'Branch · target in Decode': {cycles:9, rows:[
+    ['B TARGET',1,['F','D','E','M','W']],
+    ['instr @ PC+4',2,['F',['flush','flush']]],
+    ['instr @ TARGET',3,['F','D','E','M','W']]],
+    note:'An adder in the Decode stage computes the branch target in cycle 2, so only the one instruction fetched behind the branch is flushed: a 1-cycle penalty.'},
+  'Branch · conditional (Execute)': {cycles:9, rows:[
+    ['BEQ R2, R3, T',1,['F','D','E','M','W']],
+    ['instr @ PC+4',2,['F','D',['flush','flush']]],
+    ['instr @ PC+8',3,['F',['flush','flush']]],
+    ['instr @ T',4,['F','D','E','M','W']]],
+    note:'The comparison needs the ALU, so the outcome is known only after Execute (cycle 3). Two wrongly fetched instructions are flushed: a 2-cycle penalty. Filling the delay slot with a useful instruction saves one.'}
+};
+const seg = $('#pipe-seg');
+Object.keys(PIPE).forEach((k, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = k; if(i===0) b.classList.add('on'); b.addEventListener('click', () => { $$('button', seg).forEach(x => x.classList.remove('on')); b.classList.add('on'); pipeRender(k); }); seg.appendChild(b); });
+function pipeRender(k){
+  const sc = PIPE[k], g = $('#pipe-grid');
+  g.style.gridTemplateColumns = `auto repeat(${sc.cycles}, minmax(38px,1fr))`;
+  let h = '<div class="lab" style="color:var(--ink3)">cycle</div>';
+  for(let c=1;c<=sc.cycles;c++) h += `<div class="cc">${c}</div>`;
+  sc.rows.forEach(([lab, start, cells]) => {
+    h += `<div class="lab">${lab}</div>`;
+    for(let c=1;c<=sc.cycles;c++){
+      const idx = c - start;
+      if(idx >= 0 && idx < cells.length){ const cell = cells[idx]; const [t, cls] = Array.isArray(cell) ? cell : [cell, '']; h += `<div class="cell ${cls}">${t}</div>`; }
+      else h += '<div></div>';
+    }
+  });
+  g.innerHTML = h; $('#pipe-note').textContent = sc.note;
+}
+pipeRender(Object.keys(PIPE)[0]);
+
+/* ---------- cache simulator ---------- */
+const CP = {
+  dm: {ab:16, bs:16, nb:8, w:1, a:'0x0010 0x0014 0x0090 0x0010 0x0110 0x0094 0x0020 0x0090'},
+  sa: {ab:16, bs:16, nb:8, w:2, a:'0x0010 0x0014 0x0090 0x0010 0x0110 0x0094 0x0020 0x0090'},
+  ps2:{ab:16, bs:8, nb:8, w:2, a:'0x2ABC 0xDDD4 0x10D7 0x10CE 0x924A 0x9242 0x924F 0x5A4F 0x90D4 0xD646 0xDDD7 0xBE5F 0xB647 0x90CE 0xEAB9'},
+  vec:{ab:16, bs:16, nb:16, w:1, a:'0x1000 0x2000 0x1004 0x2004 0x1008 0x2008 0x100C 0x200C 0x1010 0x2010'}
+};
+const log2 = n => Math.log2(n);
+const isPow2 = n => n > 0 && Number.isInteger(n) && (n & (n-1)) === 0;
+function loadPreset(){ const p = CP[$('#c-preset').value]; $('#c-ab').value = p.ab; $('#c-bs').value = p.bs; $('#c-nb').value = p.nb; $('#c-w').value = p.w; $('#c-addr').value = p.a; runCache(); }
+function runCache(){
+  const out = $('#c-out');
+  const ab = +$('#c-ab').value, bs = +$('#c-bs').value, nb = +$('#c-nb').value, w = +$('#c-w').value;
+  if(![bs, nb, w].every(isPow2) || w > nb || ab < 1 || ab > 32){ out.innerHTML = '<p class="err">Block size, number of blocks and ways must be powers of 2, with ways ≤ blocks.</p>'; return; }
+  const sets = nb / w, ob = log2(bs), ib = log2(sets), tb = ab - ib - ob;
+  if(tb < 0){ out.innerHTML = '<p class="err">The cache is larger than the address space.</p>'; return; }
+  const addrs = $('#c-addr').value.split(/[\s,;]+/).filter(Boolean).map(s => parseInt(s, 16));
+  if(addrs.some(a => isNaN(a) || a < 0 || a >= 2**ab)){ out.innerHTML = `<p class="err">Every address must be hex and fit in ${ab} bits.</p>`; return; }
+  const S = Array.from({length: sets}, () => []); // tags, LRU first
+  let hits = 0, evictions = 0; const rows = [];
+  const hexw = Math.ceil(ab/4);
+  addrs.forEach((a, n) => {
+    const blk = Math.floor(a / bs), set = blk % sets, tag = Math.floor(blk / sets);
+    const bin = a.toString(2).padStart(ab, '0');
+    const parts = `<span style="background:var(--tag)">${bin.slice(0,tb)}</span><span style="background:var(--idx)">${bin.slice(tb,tb+ib)}</span><span style="background:var(--off)">${bin.slice(tb+ib)}</span>`;
+    const L = S[set]; const pos = L.indexOf(tag); let res, ev = '';
+    if(pos >= 0){ L.splice(pos,1); L.push(tag); hits++; res = '<span class="hit">hit</span>'; }
+    else { if(L.length === w){ const v = L.shift(); evictions++; ev = 'tag 0x' + v.toString(16).toUpperCase(); } L.push(tag); res = '<span class="miss">miss</span>'; }
+    rows.push(`<tr><td>${n+1}</td><td class="m">0x${a.toString(16).toUpperCase().padStart(hexw,'0')}</td><td class="m bits">${parts}</td><td>${set}</td><td class="m">0x${tag.toString(16).toUpperCase()}</td><td>${res}</td><td class="m">${ev}</td></tr>`);
+  });
+  const fb = (b, cls, label) => b > 0 ? `<div class="${cls}" style="flex:${b}">${label}: ${b} bit${b>1?'s':''}</div>` : '';
+  let h = `<div class="fieldbar">${fb(tb,'f-tag','Tag')}${fb(ib,'f-idx', w===nb?'Index':'Set index')}${fb(ob,'f-off','Offset')}</div>`;
+  h += `<p style="margin:-6px 0 10px;font-size:13px;color:var(--ink2)">${w===1?'Direct mapped':w===nb?'Fully associative':w+'-way set associative'} · ${sets} set${sets>1?'s':''} × ${w} way${w>1?'s':''} · capacity ${nb*bs} B · ${w} comparator${w>1?'s':''}</p>`;
+  h += `<div class="tbl-wrap"><table><tr><th>#</th><th>Address</th><th>Tag | Index | Offset</th><th>Set</th><th>Tag</th><th>Result</th><th>Evicted</th></tr>${rows.join('')}</table></div>`;
+  const N = addrs.length;
+  h += `<span class="stat">Hits <b>${hits}</b> / ${N}</span><span class="stat">Hit rate <b>${N ? (100*hits/N).toFixed(1) : 0}%</b></span><span class="stat">Misses <b>${N-hits}</b></span><span class="stat">Evictions <b>${evictions}</b></span>`;
+  let st = '<h4 style="margin-top:12px">Final cache contents (LRU → MRU)</h4><div class="tbl-wrap"><table><tr><th>Set</th>';
+  for(let i=0;i<w;i++) st += `<th>Way ${i}</th>`;
+  st += '</tr>';
+  const shown = sets > 32 ? S.map((L,i)=>[L,i]).filter(([L])=>L.length) : S.map((L,i)=>[L,i]);
+  shown.forEach(([L, i]) => { st += `<tr><td>${i}</td>`; for(let j=0;j<w;j++) st += `<td class="m">${j < L.length ? '0x'+L[j].toString(16).toUpperCase() : '<span style="color:var(--ink3)">empty</span>'}</td>`; st += '</tr>'; });
+  h += st + '</table></div>';
+  out.innerHTML = h;
+}
+$('#c-preset').addEventListener('change', loadPreset);
+$('#c-run').addEventListener('click', runCache);
+loadPreset();
+
+/* ---------- Booth multiplier ---------- */
+const tc = (v, n) => { const m = (1n << BigInt(n)); let x = BigInt(v) % m; if(x < 0n) x += m; return x.toString(2).padStart(n, '0'); };
+function runBooth(){
+  const out = $('#b-out');
+  const M = parseInt($('#b-m').value, 10), Q = parseInt($('#b-q').value, 10), n = parseInt($('#b-n').value, 10);
+  if([M,Q,n].some(isNaN) || n < 2 || n > 16){ out.innerHTML = '<p class="err">Enter integers and 2 ≤ n ≤ 16.</p>'; return; }
+  const lo = -(2**(n-1)), hi = 2**(n-1) - 1;
+  if(M < lo || M > hi || Q < lo || Q > hi){ out.innerHTML = `<p class="err">Both operands must fit in ${n}-bit 2's complement (${lo} … ${hi}).</p>`; return; }
+  const qb = tc(Q, n); const bitsLSB = qb.split('').reverse().map(Number);
+  const digits = []; let prev = 0;
+  for(let i=0;i<n;i++){ const b = bitsLSB[i]; digits.push(b===prev ? 0 : (b===1 ? -1 : 1)); prev = b; }
+  const W = 2*n;
+  let h = `<p><span class="stat">M = ${M} = <b>${tc(M,n)}</b></span><span class="stat">−M = ${-M} → <b>${tc(-M,W)}</b> (at ${W} bits)</span><span class="stat">Q = ${Q} = <b>${qb}</b></span></p>`;
+  h += `<p style="margin-bottom:6px">Append a 0: <span class="bits"><b>${qb}</b>(0)</span>. Recoded multiplier, MSB → LSB: <span class="bits"><b>${digits.slice().reverse().map(d => d===0?'0':(d>0?'+1':'−1')).join('  ')}</b></span></p>`;
+  h += '<div class="tbl-wrap"><table><tr><th>Bit i</th><th>(bit i, bit i−1)</th><th>Digit</th><th>Partial product (' + W + ' bits)</th><th>Value</th></tr>';
+  let sum = 0;
+  for(let i=0;i<n;i++){
+    const pair = `(${bitsLSB[i]}, ${i===0?0:bitsLSB[i-1]})`, d = digits[i];
+    const val = d * M * 2**i; sum += val;
+    const label = d===0 ? '0 × M' : (d>0 ? `+M · 2^${i}` : `−M · 2^${i}`);
+    h += `<tr><td>${i}</td><td class="m">${pair}</td><td>${label}</td><td class="m bits" style="color:${d===0?'var(--ink3)':'var(--ink)'}">${tc(val, W)}</td><td>${val}</td></tr>`;
+  }
+  h += `<tr><td colspan="3"><b>Sum (drop carries beyond ${W} bits)</b></td><td class="m bits"><b>${tc(sum, W)}</b></td><td><b>${sum}</b></td></tr></table></div>`;
+  const nz = digits.filter(d => d !== 0).length, ones = bitsLSB.filter(b => b).length;
+  h += `<p>Check: ${M} × ${Q} = <b>${M*Q}</b> ${sum === M*Q ? '<span class="hit">✓</span>' : '<span class="miss">✗</span>'} · Booth used <b>${nz}</b> add/subtract${nz===1?'':'s'}; naive shift-add would add ${ones} partial product${ones===1?'':'s'} (and needs the sign-extension case analysis).</p>`;
+  out.innerHTML = h;
+}
+$('#b-run').addEventListener('click', runBooth);
+runBooth();
+
+/* ---------- floating point ---------- */
+const FPP = { lec16:{eb:5,ex:16,mb:10,hid:true,rnd:'ne'}, lec8:{eb:5,ex:8,mb:10,hid:true,rnd:'ne'}, ps3:{eb:5,ex:5,mb:10,hid:false,rnd:'tr'}, ieee:{eb:8,ex:127,mb:23,hid:true,rnd:'ne'} };
+function setFP(p){ $('#f-eb').value = p.eb; $('#f-ex').value = p.ex; $('#f-mb').value = p.mb; $('#f-hid').checked = p.hid; $('#f-rnd').value = p.rnd; }
+$('#f-preset').addEventListener('change', e => { const p = FPP[e.target.value]; if(p){ setFP(p); if(e.target.value==='ieee'){ $('#f-val').value='-6.75'; $('#f-hex').value='0xC1480000'; } else if(e.target.value==='lec8'){ $('#f-val').value='-2.5'; $('#f-hex').value='0xA12C'; } else if(e.target.value==='ps3'){ $('#f-val').value='3.1415'; $('#f-hex').value='0x1B24'; } else { $('#f-val').value='5.375'; $('#f-hex').value='0x4960'; } encodeFP(); } });
+['f-eb','f-ex','f-mb','f-hid','f-rnd'].forEach(id => $('#'+id).addEventListener('change', () => { $('#f-preset').value = 'custom'; }));
+function fmt(){ return { eb:+$('#f-eb').value, ex:+$('#f-ex').value, mb:+$('#f-mb').value, hid:$('#f-hid').checked, rnd:$('#f-rnd').value }; }
+const isIEEE = f => f.hid && ((f.eb===8 && f.ex===127) || (f.eb===11 && f.ex===1023));
+function bitBoxes(s, e, m){
+  const span = (b, bg) => `<span style="background:${bg}">${b}</span>`;
+  return `<div class="bitgrid" style="flex-wrap:wrap">${span(s,'var(--bad-soft)')}${e.split('').map(b=>span(b,'var(--accent2-soft)')).join('')}${m.split('').map(b=>span(b,'var(--tag)')).join('')}</div>`;
+}
+function toHex(bits){ const pad = (4 - bits.length % 4) % 4; const b = '0'.repeat(pad) + bits; let h=''; for(let i=0;i<b.length;i+=4) h += parseInt(b.slice(i,i+4),2).toString(16).toUpperCase(); return '0x' + h; }
+function encodeFP(){
+  const out = $('#f-out'), f = fmt();
+  const v = Number($('#f-val').value);
+  if(!isFinite(v) || f.eb < 2 || f.mb < 2){ out.innerHTML = '<p class="err">Enter a finite decimal number and a sensible format.</p>'; return; }
+  const sign = (v < 0 || Object.is(v,-0)) ? 1 : 0, x = Math.abs(v);
+  const tot = 1 + f.eb + f.mb;
+  if(x === 0){ const bits = String(sign) + '0'.repeat(f.eb+f.mb); out.innerHTML = `<p>Zero is the special pattern with exponent and mantissa all 0.</p>${bitBoxes(String(sign),'0'.repeat(f.eb),'0'.repeat(f.mb))}<p><b>${toHex(bits)}</b></p>`; return; }
+  // fixed point
+  const ip = Math.floor(x); let fr = x - ip;
+  const ipBin = ip.toString(2);
+  const steps = []; let ff = fr, fracBits = '';
+  for(let i=0;i<64 && ff>0;i++){ const p = ff*2; const b = p >= 1 ? 1 : 0; if(i < 12) steps.push(`${+ff.toPrecision(8)} × 2 = ${+p.toPrecision(8)} → <b>${b}</b>`); fracBits += b; ff = p - b; }
+  // normalise
+  let e = 0, m = x; while(m >= 2){ m /= 2; e++; } while(m < 1){ m *= 2; e--; }
+  let fbits = []; let r = m - 1;
+  for(let i=0;i<f.mb+70 && r>0;i++){ r *= 2; const b = r >= 1 ? 1 : 0; fbits.push(b); r -= b; }
+  const bit = i => fbits[i] || 0;
+  let kept, G, R, Sb;
+  if(f.hid){ kept = []; for(let i=0;i<f.mb;i++) kept.push(bit(i)); G = bit(f.mb); R = bit(f.mb+1); Sb = fbits.slice(f.mb+2).some(b=>b) ? 1 : 0; }
+  else { kept = [1]; for(let i=0;i<f.mb-1;i++) kept.push(bit(i)); G = bit(f.mb-1); R = bit(f.mb); Sb = fbits.slice(f.mb+1).some(b=>b) ? 1 : 0; }
+  const lsb = kept[kept.length-1];
+  let up = false, why;
+  if(f.rnd === 'tr'){ why = 'truncate: extra bits are dropped'; }
+  else if(!G){ why = 'G = 0 → below half → round down'; }
+  else if(R || Sb){ up = true; why = 'G = 1 and R/S ≠ 0 → above half → round up'; }
+  else if(lsb){ up = true; why = 'exactly half (100) and LSB = 1 → round up to even'; }
+  else { why = 'exactly half (100) and LSB = 0 → already even, round down'; }
+  let mint = BigInt('0b' + kept.join('')), renorm = false;
+  if(up){ mint += 1n; const lim = 1n << BigInt(kept.length); if(mint === lim){ renorm = true; e += 1; mint = f.hid ? 0n : (1n << BigInt(kept.length-1)); } }
+  const mstr = mint.toString(2).padStart(kept.length, '0');
+  const ef = e + f.ex, emax = 2**f.eb - 1;
+  let warn = '';
+  if(ef < 0 || ef > emax) warn = `<p class="err">Exponent field ${ef} doesn't fit in ${f.eb} bits (0 … ${emax}) — the value is out of range for this format.</p>`;
+  else if(isIEEE(f) && (ef === 0 || ef === emax)) warn = `<p class="err">Exponent field ${ef} is reserved in IEEE-754 (zero/denormals or ∞/NaN) — out of the normal range.</p>`;
+  const efs = Math.max(0, Math.min(ef, emax)).toString(2).padStart(f.eb, '0');
+  const bits = String(sign) + efs + mstr;
+  const stored = (f.hid ? (1 + Number(mint)/2**f.mb) : Number(mint)/2**(f.mb-1)) * 2**e * (sign ? -1 : 1);
+  const normStr = f.hid ? `1.${fbits.slice(0, Math.min(fbits.length, f.mb+6)).join('') || '0'}${fbits.length > f.mb+6 ? '…' : ''}` : `1.${fbits.slice(0, Math.min(fbits.length, f.mb+5)).join('') || '0'}${fbits.length > f.mb+5 ? '…' : ''}`;
+  let h = '<ol class="steps">';
+  h += `<li><b>Sign</b>: ${v < 0 ? 'negative' : 'positive'} → S = ${sign}</li>`;
+  h += `<li><b>Fixed point</b>: whole part ${ip} = ${ipBin}₂; fraction ${+fr.toPrecision(10)} by repeated ×2:${steps.length ? '<pre style="margin:6px 0">' + steps.join('\n') + (fracBits.length > 12 ? '\n…' : '') + '</pre>' : ' (none)'}→ <span class="bits">${ipBin}.${fracBits.slice(0,24) || '0'}${fracBits.length > 24 ? '…' : ''}</span>₂</li>`;
+  h += `<li><b>Normalise</b>: <span class="bits">${normStr}</span> × 2<sup>${e - (renorm?1:0)}</sup></li>`;
+  h += `<li><b>Mantissa</b> (${f.mb} bits, ${f.hid ? 'hidden 1 not stored' : 'leading 1 stored'}): <span class="bits">${kept.join('')}</span> · G R S = <b class="bits">${G}${R}${Sb}</b> → ${why}${up ? ` → <span class="bits">${mstr}</span>` : ''}${renorm ? ' (mantissa overflowed: renormalise, exponent + 1)' : ''}</li>`;
+  h += `<li><b>Exponent field</b>: ${e} + ${f.ex} = ${ef} → <span class="bits">${efs}</span></li>`;
+  h += `<li><b>Pack</b> S | exponent | mantissa:</li></ol>`;
+  h += bitBoxes(String(sign), efs, mstr);
+  h += `<p style="margin-top:10px"><span class="stat">Bits <b>${bits.match(/.{1,4}/g).join(' ')}</b></span><span class="stat">Hex <b>${toHex(bits)}</b></span><span class="stat">Stored value <b>${+stored.toPrecision(12)}</b></span><span class="stat">Error <b>${+Math.abs(stored - v).toPrecision(4)}</b></span></p>` + warn;
+  out.innerHTML = h;
+}
+function decodeFP(){
+  const out = $('#f-out'), f = fmt();
+  const s = $('#f-hex').value.trim().replace(/^0x/i,'');
+  const tot = 1 + f.eb + f.mb;
+  if(!/^[0-9a-f]+$/i.test(s)){ out.innerHTML = '<p class="err">Enter a hex value like 0xB464.</p>'; return; }
+  let bits = BigInt('0x' + s).toString(2);
+  if(bits.length > tot){ out.innerHTML = `<p class="err">That value has more than ${tot} bits.</p>`; return; }
+  bits = bits.padStart(tot, '0');
+  const S = bits[0], E = bits.slice(1, 1+f.eb), Mf = bits.slice(1+f.eb);
+  const ef = parseInt(E, 2), e = ef - f.ex, emax = 2**f.eb - 1;
+  let h = bitBoxes(S, E, Mf) + '<ol class="steps" style="margin-top:12px">';
+  h += `<li><b>Sign</b> = ${S} → ${S==='1' ? 'negative' : 'positive'}</li>`;
+  if(isIEEE(f) && (ef === emax || (ef === 0))){
+    const mz = !/1/.test(Mf);
+    let what = ef === emax ? (mz ? (S==='1'?'−∞':'+∞') : 'NaN') : (mz ? (S==='1'?'−0':'+0') : 'a denormal (not covered in the course)');
+    h += `<li>Exponent field ${E} is all ${ef===emax?'1s':'0s'} → special value: <b>${what}</b></li></ol>`;
+    out.innerHTML = h; return;
+  }
+  h += `<li><b>Exponent</b> = ${E}₂ = ${ef} − ${f.ex} = <b>${e}</b></li>`;
+  const mant = f.hid ? '1.' + Mf : Mf[0] + '.' + Mf.slice(1);
+  const mv = f.hid ? 1 + parseInt(Mf,2)/2**f.mb : parseInt(Mf,2)/2**(f.mb-1);
+  h += `<li><b>Mantissa</b> = ${f.hid ? 'hidden 1 + field' : 'field (leading bit stored)'} = <span class="bits">${mant}</span>₂ = ${+mv.toPrecision(12)}</li>`;
+  const val = (S==='1'?-1:1) * mv * 2**e;
+  h += `<li><b>Value</b> = ${S==='1'?'−':''}${+mv.toPrecision(12)} × 2<sup>${e}</sup> = <b>${+val.toPrecision(12)}</b></li></ol>`;
+  out.innerHTML = h;
+}
+$('#f-enc').addEventListener('click', encodeFP);
+$('#f-dec').addEventListener('click', decodeFP);
+encodeFP();
+})();
+</script>
+</body>
+</html>
