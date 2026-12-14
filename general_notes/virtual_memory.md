@@ -9,6 +9,21 @@ It works by moving some of the physical RAM to SSD when running low on space.
 
 ## Memory paging
 
+Physical Memory -> Seperate into frames.
+Virtual Memory -> Seperate into virtual pages (same size as frames)
+
+Virtual address = VPN (virtual page number -- idx of table) + Offset (idx of frame)
+ex. offset = 12 bits. VPN = 20 bits. Virtual address = 32 bits
+    virtual address = 0x00002010 -> table idx = 0x00002 = 2;   offset = 0x010
+
+Page table: One entry per virtual page 
+    - Valid bit (is page in RAM) -> Valid = 0 and reading it causes page fault
+    - Frame number (PPN) -> Maps to frame (0x00400 => frame is at address 0x00400XXX where XXX is offset)
+
+Physical Memory = PPN + Offset
+
+Programs only use virtual addresses. The MMU (hardware) translates onevery access; the OS manages the page table.
+
 ## Swap Space
 
 ## Page faults
