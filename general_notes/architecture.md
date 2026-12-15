@@ -2,11 +2,18 @@
 
 ### Address bus
 
+**Where** to read/write data
+ex. 0x1000
+
 ### Data bus
+
+What **value** to transfer
+ex. 42
 
 ### Control bus
 
-
+What **operations** to perform and how to coordinate it
+ex. READ, WRITE, IRQ
 
 ## Arbitration
 
