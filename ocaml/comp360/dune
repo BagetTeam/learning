@@ -29,3 +29,8 @@
 (library
  (name infer_lib)
  (modules ass10_inference_lib ass10_prelude ass10_inference))
+
+; personal notes / experiments
+(library
+ (name notes)
+ (modules notes))

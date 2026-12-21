@@ -4,14 +4,15 @@
 (* TODO: Implement the function. *)
 let find_sat_assignment_exc (formula : formula) : truth_assignment =
   let vars = collect_variables formula in
-  let rec brute_force l m = 
+  let rec brute_force l t = 
     match l with 
-    | [] -> if eval m formula then m
-        else raise Unsatisfiable_formula
-    | x::xs -> try
-          brute_force xs (Variable_map.add x true m)
-        with 
-        | Unsatisfiable_formula -> brute_force xs (Variable_map.add x false m)
+    | [] -> if eval t formula then t else raise Unsatisfiable_formula
+    | x::xs -> (
+        try 
+          brute_force xs (t |> Variable_map.add x true)
+        with
+        | Unsatisfiable_formula -> brute_force xs (t |> Variable_map.add x false)
+      )
   in
   brute_force vars Variable_map.empty
     
@@ -23,14 +24,13 @@ let find_sat_assignment_exc (formula : formula) : truth_assignment =
 let rec find_sat_assignment_cps (formula : formula)
     (return : truth_assignment -> 'r) (fail : unit -> 'r) : 'r =
   let vars = collect_variables formula in
-  
-  let rec brute_force l m fail = 
+  let rec brute_force l t f = 
     match l with 
-    | [] -> if eval m formula 
-        then return m
-        else fail ()
-    | x::xs -> brute_force xs (Variable_map.add x true m)
-                 (fun () -> brute_force xs (Variable_map.add x false m) fail) 
+    | [] -> if eval t formula then return t else f ()
+    | x::xs -> (
+        brute_force xs (t |> Variable_map.add x true)
+        (fun () -> brute_force xs (t |> Variable_map.add x false) f)
+      )
   in
   brute_force vars Variable_map.empty fail
   
